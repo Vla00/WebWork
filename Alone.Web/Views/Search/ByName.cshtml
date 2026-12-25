@@ -170,7 +170,7 @@
             const countElement = document.getElementById('visibleResultsCount');
             const filterColumns = [3, 4, 6, 7, 8];
             const activeFilters = new Map();
-            let currentSort = { column: 1, direction: 'asc' };
+            let currentSort = { column: null, direction: 'asc' };
 
             const getCellValue = (row, column) => {
                 const cell = row.cells[column];
@@ -186,7 +186,7 @@
                 rows.forEach(row => {
                     const matches = filterColumns.every(column => {
                         const selected = activeFilters.get(column);
-                        return !selected || selected.size === 0 || selected.has(getCellValue(row, column));
+                        return !selected || selected.has(getCellValue(row, column));
                     });
 
                     row.hidden = !matches;
@@ -305,9 +305,10 @@
                         const second = getCellValue(b, column);
                         let comparison = 0;
 
-                        if (!first && second) comparison = 1;
-                        else if (first && !second) comparison = -1;
-                        else if (type === 'number') {
+                        if (!first && second) return 1;
+                        if (first && !second) return -1;
+
+                        if (type === 'number') {
                             comparison = Number(first || 0) - Number(second || 0);
                         } else if (type === 'date') {
                             comparison = first.localeCompare(second);
