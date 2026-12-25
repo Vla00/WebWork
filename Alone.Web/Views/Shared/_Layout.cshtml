@@ -1,5 +1,7 @@
 @{
     var isLoginPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Account";
+    var isSearchSection = ViewContext.RouteData.Values["controller"]?.ToString() == "Search";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
 <!DOCTYPE html>
 <html lang="ru">
@@ -13,27 +15,68 @@
     <link rel="stylesheet" href="~/Alone.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-@if (!isLoginPage)
+@if (isLoginPage)
 {
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">Учет граждан</a>
-                <div class="d-flex align-items-center gap-3">
-                    <span class="text-muted small">@User.Identity?.Name</span>
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Выйти</button>
-                    </form>
-                </div>
-            </div>
-        </nav>
-    </header>
-}
-<div class="container">
-    <main role="main" class="pb-3">
+    <main role="main" class="login-page">
         @RenderBody()
     </main>
-</div>
+}
+else
+{
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <a class="app-brand" asp-controller="Home" asp-action="Index">
+                <span class="app-brand-icon">У</span>
+                <span>
+                    <strong>Учет граждан</strong>
+                    <small>Информационная система</small>
+                </span>
+            </a>
+
+            <div class="sidebar-caption">РАБОЧИЕ РАЗДЕЛЫ</div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-link sidebar-link-parent @(isSearchSection ? "active" : "")"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#searchMenu"
+                        aria-expanded="@(isSearchSection ? "true" : "false")"
+                        aria-controls="searchMenu">
+                    <span class="sidebar-link-icon">⌕</span>
+                    <span>Поиск</span>
+                    <span class="sidebar-chevron">⌄</span>
+                </button>
+                <div class="collapse @(isSearchSection ? "show" : "")" id="searchMenu">
+                    <div class="sidebar-submenu">
+                        <a class="sidebar-sublink @(currentAction == "ByName" ? "active" : "")"
+                           asp-controller="Search" asp-action="ByName">По ФИО</a>
+                        <a class="sidebar-sublink @(currentAction == "Advanced" ? "active" : "")"
+                           asp-controller="Search" asp-action="Advanced">Детальный</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="sidebar-user">@User.Identity?.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100">Выйти</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <div>
+                    <div class="topbar-title">@ViewData["Title"]</div>
+                    <div class="topbar-subtitle">Рабочая область</div>
+                </div>
+                <div class="topbar-user">@User.Identity?.Name</div>
+            </header>
+            <main role="main" class="app-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
