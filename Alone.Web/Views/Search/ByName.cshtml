@@ -17,17 +17,17 @@
             <div class="search-form-grid">
                 <div>
                     <label asp-for="Family" class="form-label">Фамилия</label>
-                    <input asp-for="Family" class="form-control" placeholder="Введите фамилию" autocomplete="off" />
+                    <input asp-for="Family" class="form-control" placeholder="Фамилия" autocomplete="off" />
                 </div>
 
                 <div>
                     <label asp-for="Name" class="form-label">Имя</label>
-                    <input asp-for="Name" class="form-control" placeholder="Введите имя" autocomplete="off" />
+                    <input asp-for="Name" class="form-control" placeholder="Имя" autocomplete="off" />
                 </div>
 
                 <div>
                     <label asp-for="Surname" class="form-label">Отчество</label>
-                    <input asp-for="Surname" class="form-control" placeholder="Введите отчество" autocomplete="off" />
+                    <input asp-for="Surname" class="form-control" placeholder="Отчество" autocomplete="off" />
                 </div>
 
                 <div>
@@ -37,21 +37,21 @@
 
                 <div>
                     <label asp-for="CaseNumber" class="form-label">Номер дела</label>
-                    <input asp-for="CaseNumber" type="number" min="1" class="form-control" placeholder="Введите номер дела" />
+                    <input asp-for="CaseNumber" type="number" min="1" class="form-control" placeholder="№ дела" />
                 </div>
-            </div>
 
-            <div class="search-actions">
-                <button type="submit" class="btn btn-primary px-4">
-                    <span class="me-1">⌕</span> Найти
-                </button>
-                <a asp-controller="Search" asp-action="ByName" class="btn btn-outline-secondary">Очистить</a>
+                <div class="search-actions">
+                    <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <span class="me-1">⌕</span> Найти
+                    </button>
+                    <a asp-controller="Search" asp-action="ByName" class="btn btn-outline-secondary btn-sm">Очистить</a>
+                </div>
             </div>
         </form>
 
         @if (!string.IsNullOrWhiteSpace(Model.Message))
         {
-            <div class="alert alert-info mt-4 mb-0" role="status">
+            <div class="alert alert-info mt-3 mb-0" role="status">
                 @Model.Message
             </div>
         }
@@ -61,37 +61,95 @@
             <div class="search-results">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <h2 class="h6 mb-0">Результаты поиска</h2>
-                    <span class="text-muted small">Найдено: @Model.Results.Count</span>
+                    <span class="text-muted small">Показано: <strong id="visibleResultsCount">@Model.Results.Count</strong> из @Model.Results.Count</span>
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover table-bordered align-middle">
+                    <table id="searchResultsTable" class="table table-hover table-bordered align-middle">
                         <thead>
                             <tr>
-                                <th>№ дела</th>
-                                <th>ФИО</th>
-                                <th>Дата рождения</th>
-                                <th>Сельсовет</th>
-                                <th>Населённый пункт</th>
-                                <th>Адрес</th>
-                                <th>АПИ</th>
-                                <th>СЗУ</th>
-                                <th>Дата закрытия</th>
+                                <th data-sort-type="number">
+                                    <button type="button" class="sort-trigger" data-sort-column="0">№ дела <span class="sort-indicator"></span></button>
+                                </th>
+                                <th data-sort-type="text">
+                                    <button type="button" class="sort-trigger" data-sort-column="1">ФИО <span class="sort-indicator"></span></button>
+                                </th>
+                                <th data-sort-type="date">
+                                    <button type="button" class="sort-trigger" data-sort-column="2">Дата рождения <span class="sort-indicator"></span></button>
+                                </th>
+                                <th data-sort-type="text">
+                                    <div class="table-header-tools">
+                                        <button type="button" class="sort-trigger" data-sort-column="3">Сельсовет <span class="sort-indicator"></span></button>
+                                        <div class="dropdown">
+                                            <button type="button" class="column-filter-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Фильтр по сельсовету" title="Фильтр">
+                                                <span aria-hidden="true">▾</span>
+                                            </button>
+                                            <div class="dropdown-menu column-filter-menu" data-filter-column="3"></div>
+                                        </div>
+                                    </div>
+                                </th>
+                                <th data-sort-type="text">
+                                    <div class="table-header-tools">
+                                        <button type="button" class="sort-trigger" data-sort-column="4">Населённый пункт <span class="sort-indicator"></span></button>
+                                        <div class="dropdown">
+                                            <button type="button" class="column-filter-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Фильтр по населённому пункту" title="Фильтр">
+                                                <span aria-hidden="true">▾</span>
+                                            </button>
+                                            <div class="dropdown-menu column-filter-menu" data-filter-column="4"></div>
+                                        </div>
+                                    </div>
+                                </th>
+                                <th data-sort-type="text">
+                                    <button type="button" class="sort-trigger" data-sort-column="5">Адрес <span class="sort-indicator"></span></button>
+                                </th>
+                                <th data-sort-type="number">
+                                    <div class="table-header-tools">
+                                        <button type="button" class="sort-trigger" data-sort-column="6">АПИ <span class="sort-indicator"></span></button>
+                                        <div class="dropdown">
+                                            <button type="button" class="column-filter-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Фильтр по АПИ" title="Фильтр">
+                                                <span aria-hidden="true">▾</span>
+                                            </button>
+                                            <div class="dropdown-menu column-filter-menu" data-filter-column="6"></div>
+                                        </div>
+                                    </div>
+                                </th>
+                                <th data-sort-type="number">
+                                    <div class="table-header-tools">
+                                        <button type="button" class="sort-trigger" data-sort-column="7">СЗУ <span class="sort-indicator"></span></button>
+                                        <div class="dropdown">
+                                            <button type="button" class="column-filter-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Фильтр по СЗУ" title="Фильтр">
+                                                <span aria-hidden="true">▾</span>
+                                            </button>
+                                            <div class="dropdown-menu column-filter-menu" data-filter-column="7"></div>
+                                        </div>
+                                    </div>
+                                </th>
+                                <th data-sort-type="date">
+                                    <div class="table-header-tools">
+                                        <button type="button" class="sort-trigger" data-sort-column="8">Дата закрытия <span class="sort-indicator"></span></button>
+                                        <div class="dropdown">
+                                            <button type="button" class="column-filter-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Фильтр по дате закрытия" title="Фильтр">
+                                                <span aria-hidden="true">▾</span>
+                                            </button>
+                                            <div class="dropdown-menu column-filter-menu" data-filter-column="8"></div>
+                                        </div>
+                                    </div>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var item in Model.Results)
                             {
                                 <tr>
-                                    <td class="text-nowrap fw-semibold">@item.CaseNumber</td>
-                                    <td>@item.FullName</td>
-                                    <td class="text-nowrap">@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</td>
-                                    <td>@item.Selsovet</td>
-                                    <td>@item.Country</td>
-                                    <td>@(item.Address ?? "—")</td>
-                                    <td class="text-nowrap">@(item.ApiDate?.ToString() ?? "—")</td>
-                                    <td class="text-nowrap">@(item.SzuDate?.ToString() ?? "—")</td>
-                                    <td class="text-nowrap">@(item.ClosureDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                    <td class="text-nowrap fw-semibold" data-sort-value="@item.CaseNumber">@item.CaseNumber</td>
+                                    <td data-sort-value="@item.FullName">@item.FullName</td>
+                                    <td class="text-nowrap" data-sort-value="@(item.BirthDate?.ToString("yyyy-MM-dd") ?? "")">@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                    <td data-sort-value="@item.Selsovet">@item.Selsovet</td>
+                                    <td data-sort-value="@item.Country">@item.Country</td>
+                                    <td data-sort-value="@(item.Address ?? "")">@(item.Address ?? "—")</td>
+                                    <td class="text-nowrap" data-sort-value="@(item.ApiDate?.ToString() ?? "")">@(item.ApiDate?.ToString() ?? "—")</td>
+                                    <td class="text-nowrap" data-sort-value="@(item.SzuDate?.ToString() ?? "")">@(item.SzuDate?.ToString() ?? "—")</td>
+                                    <td class="text-nowrap" data-sort-value="@(item.ClosureDate?.ToString("yyyy-MM-dd") ?? "")">@(item.ClosureDate?.ToString("dd.MM.yyyy") ?? "—")</td>
                                 </tr>
                             }
                         </tbody>
@@ -101,3 +159,176 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const table = document.getElementById('searchResultsTable');
+            if (!table) return;
+
+            const tbody = table.querySelector('tbody');
+            const countElement = document.getElementById('visibleResultsCount');
+            const filterColumns = [3, 4, 6, 7, 8];
+            const activeFilters = new Map();
+            let currentSort = { column: 1, direction: 'asc' };
+
+            const getCellValue = (row, column) => {
+                const cell = row.cells[column];
+                return (cell?.dataset.sortValue ?? cell?.textContent ?? '').trim();
+            };
+
+            const displayValue = value => value === '' ? '— (пусто)' : value;
+
+            function applyFilters() {
+                const rows = Array.from(tbody.rows);
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const matches = filterColumns.every(column => {
+                        const selected = activeFilters.get(column);
+                        return !selected || selected.size === 0 || selected.has(getCellValue(row, column));
+                    });
+
+                    row.hidden = !matches;
+                    if (matches) visibleCount++;
+                });
+
+                if (countElement) countElement.textContent = visibleCount;
+            }
+
+            function buildFilterMenu(menu, column) {
+                const values = [...new Set(Array.from(tbody.rows).map(row => getCellValue(row, column)))]
+                    .sort((a, b) => a.localeCompare(b, 'ru', { numeric: true, sensitivity: 'base' }));
+
+                const selected = new Set(values);
+                activeFilters.set(column, selected);
+
+                const search = document.createElement('input');
+                search.type = 'search';
+                search.className = 'form-control form-control-sm column-filter-search';
+                search.placeholder = 'Поиск значения...';
+                search.setAttribute('aria-label', 'Поиск значения фильтра');
+
+                const actions = document.createElement('div');
+                actions.className = 'column-filter-actions';
+
+                const selectAll = document.createElement('button');
+                selectAll.type = 'button';
+                selectAll.className = 'btn btn-link btn-sm';
+                selectAll.textContent = 'Выбрать все';
+
+                const clearAll = document.createElement('button');
+                clearAll.type = 'button';
+                clearAll.className = 'btn btn-link btn-sm';
+                clearAll.textContent = 'Снять все';
+
+                actions.append(selectAll, clearAll);
+
+                const list = document.createElement('div');
+                list.className = 'column-filter-options';
+
+                const checkboxes = [];
+
+                values.forEach(value => {
+                    const label = document.createElement('label');
+                    label.className = 'column-filter-option';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'form-check-input';
+                    checkbox.checked = true;
+                    checkbox.addEventListener('change', () => {
+                        if (checkbox.checked) selected.add(value);
+                        else selected.delete(value);
+                        applyFilters();
+                    });
+
+                    const text = document.createElement('span');
+                    text.textContent = displayValue(value);
+
+                    label.append(checkbox, text);
+                    list.append(label);
+                    checkboxes.push({ label, checkbox, value });
+                });
+
+                search.addEventListener('input', () => {
+                    const term = search.value.trim().toLocaleLowerCase('ru');
+                    checkboxes.forEach(item => {
+                        item.label.hidden = !displayValue(item.value).toLocaleLowerCase('ru').includes(term);
+                    });
+                });
+
+                selectAll.addEventListener('click', () => {
+                    checkboxes.forEach(item => {
+                        if (!item.label.hidden) {
+                            item.checkbox.checked = true;
+                            selected.add(item.value);
+                        }
+                    });
+                    applyFilters();
+                });
+
+                clearAll.addEventListener('click', () => {
+                    checkboxes.forEach(item => {
+                        if (!item.label.hidden) {
+                            item.checkbox.checked = false;
+                            selected.delete(item.value);
+                        }
+                    });
+                    applyFilters();
+                });
+
+                menu.replaceChildren(search, actions, list);
+            }
+
+            table.querySelectorAll('.column-filter-menu').forEach(menu => {
+                buildFilterMenu(menu, Number(menu.dataset.filterColumn));
+            });
+
+            table.querySelectorAll('.sort-trigger').forEach(button => {
+                button.addEventListener('click', () => {
+                    const column = Number(button.dataset.sortColumn);
+                    const header = table.tHead.rows[0].cells[column];
+                    const type = header.dataset.sortType || 'text';
+
+                    if (currentSort.column === column) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort = { column, direction: 'asc' };
+                    }
+
+                    const direction = currentSort.direction;
+                    const rows = Array.from(tbody.rows);
+
+                    rows.sort((a, b) => {
+                        const first = getCellValue(a, column);
+                        const second = getCellValue(b, column);
+                        let comparison = 0;
+
+                        if (!first && second) comparison = 1;
+                        else if (first && !second) comparison = -1;
+                        else if (type === 'number') {
+                            comparison = Number(first || 0) - Number(second || 0);
+                        } else if (type === 'date') {
+                            comparison = first.localeCompare(second);
+                        } else {
+                            comparison = first.localeCompare(second, 'ru', { numeric: true, sensitivity: 'base' });
+                        }
+
+                        return direction === 'asc' ? comparison : -comparison;
+                    });
+
+                    rows.forEach(row => tbody.appendChild(row));
+
+                    table.querySelectorAll('.sort-indicator').forEach(indicator => indicator.textContent = '');
+                    const indicator = button.querySelector('.sort-indicator');
+                    if (indicator) indicator.textContent = direction === 'asc' ? ' ▲' : ' ▼';
+
+                    applyFilters();
+                });
+            });
+
+            applyFilters();
+        })();
+    </script>
+}
