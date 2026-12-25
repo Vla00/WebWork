@@ -51,7 +51,7 @@
 
         @if (!string.IsNullOrWhiteSpace(Model.Message))
         {
-            <div class="alert @(Model.Results.Count == 0 && Model.SearchSubmitted ? "alert-info" : "alert-warning") mt-4 mb-0" role="status">
+            <div class="alert alert-info mt-4 mb-0" role="status">
                 @Model.Message
             </div>
         }
@@ -71,7 +71,12 @@
                                 <th>№ дела</th>
                                 <th>ФИО</th>
                                 <th>Дата рождения</th>
-                                <th>Населенный пункт</th>
+                                <th>Сельсовет</th>
+                                <th>Населённый пункт</th>
+                                <th>Адрес</th>
+                                <th>АПИ</th>
+                                <th>СЗУ</th>
+                                <th>Дата закрытия</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -81,7 +86,12 @@
                                     <td class="text-nowrap fw-semibold">@item.CaseNumber</td>
                                     <td>@item.FullName</td>
                                     <td class="text-nowrap">@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                    <td>@item.Selsovet</td>
                                     <td>@item.Country</td>
+                                    <td>@(item.Address ?? "—")</td>
+                                    <td class="text-nowrap">@(item.ApiDate?.ToString() ?? "—")</td>
+                                    <td class="text-nowrap">@(item.SzuDate?.ToString() ?? "—")</td>
+                                    <td class="text-nowrap">@(item.ClosureDate?.ToString("dd.MM.yyyy") ?? "—")</td>
                                 </tr>
                             }
                         </tbody>
