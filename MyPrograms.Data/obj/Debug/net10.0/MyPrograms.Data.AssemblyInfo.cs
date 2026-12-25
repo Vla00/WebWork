@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MyPrograms.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+89704a99252d5a75c9796e6966bf896c70f933e4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e94a854438a525233be114990eb35e004e95f91f")]
 [assembly: System.Reflection.AssemblyProductAttribute("MyPrograms.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MyPrograms.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

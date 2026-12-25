@@ -3,14 +3,9 @@ using MyPrograms.Data.Database.Alone;
 
 namespace Alone.Web.Services;
 
-public sealed class AuthenticationService : IAloneAuthenticationService
+public sealed class AuthenticationService(AloneDbContext dbContext) : IAloneAuthenticationService
 {
-    private readonly AloneDbContext _dbContext;
-
-    public AuthenticationService(AloneDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
+    private readonly AloneDbContext _dbContext = dbContext;
 
     public async Task<LoginResult> LoginAsync(
         string login,

@@ -5,14 +5,9 @@ using MyPrograms.Data.Database.Alone;
 
 namespace Alone.Web.Controllers;
 
-public sealed class SearchController : Controller
+public sealed class SearchController(AloneDbContext dbContext) : Controller
 {
-    private readonly AloneDbContext _dbContext;
-
-    public SearchController(AloneDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
+    private readonly AloneDbContext _dbContext = dbContext;
 
     [HttpGet]
     public async Task<IActionResult> ByName(PersonSearchViewModel model, CancellationToken cancellationToken)
