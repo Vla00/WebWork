@@ -1,0 +1,93 @@
+@model PersonSearchViewModel
+
+@{
+    ViewData["Title"] = "Поиск по ФИО";
+}
+
+<div class="workspace-card">
+    <div class="workspace-card-header">
+        <h1 class="h5 mb-1">Поиск гражданина</h1>
+        <div class="text-muted small">Укажите известные данные. Можно заполнить не все поля.</div>
+    </div>
+
+    <div class="workspace-card-body">
+        <form asp-controller="Search" asp-action="ByName" method="get">
+            <input type="hidden" name="SearchSubmitted" value="true" />
+
+            <div class="search-form-grid">
+                <div>
+                    <label asp-for="Family" class="form-label">Фамилия</label>
+                    <input asp-for="Family" class="form-control" placeholder="Введите фамилию" autocomplete="off" />
+                </div>
+
+                <div>
+                    <label asp-for="Name" class="form-label">Имя</label>
+                    <input asp-for="Name" class="form-control" placeholder="Введите имя" autocomplete="off" />
+                </div>
+
+                <div>
+                    <label asp-for="Surname" class="form-label">Отчество</label>
+                    <input asp-for="Surname" class="form-control" placeholder="Введите отчество" autocomplete="off" />
+                </div>
+
+                <div>
+                    <label asp-for="BirthDate" class="form-label">Дата рождения</label>
+                    <input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                </div>
+
+                <div>
+                    <label asp-for="CaseNumber" class="form-label">Номер дела</label>
+                    <input asp-for="CaseNumber" type="number" min="1" class="form-control" placeholder="Введите номер дела" />
+                </div>
+            </div>
+
+            <div class="search-actions">
+                <button type="submit" class="btn btn-primary px-4">
+                    <span class="me-1">⌕</span> Найти
+                </button>
+                <a asp-controller="Search" asp-action="ByName" class="btn btn-outline-secondary">Очистить</a>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Message))
+        {
+            <div class="alert @(Model.Results.Count == 0 && Model.SearchSubmitted ? "alert-info" : "alert-warning") mt-4 mb-0" role="status">
+                @Model.Message
+            </div>
+        }
+
+        @if (Model.Results.Count > 0)
+        {
+            <div class="search-results">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h6 mb-0">Результаты поиска</h2>
+                    <span class="text-muted small">Найдено: @Model.Results.Count</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>№ дела</th>
+                                <th>ФИО</th>
+                                <th>Дата рождения</th>
+                                <th>Населенный пункт</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Results)
+                            {
+                                <tr>
+                                    <td class="text-nowrap fw-semibold">@item.CaseNumber</td>
+                                    <td>@item.FullName</td>
+                                    <td class="text-nowrap">@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                    <td>@item.Country</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
