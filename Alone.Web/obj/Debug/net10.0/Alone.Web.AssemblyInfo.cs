@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Alone.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dfd714205ccd8da825d0d5b2892b0e7bcd8f2c40")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+89704a99252d5a75c9796e6966bf896c70f933e4")]
 [assembly: System.Reflection.AssemblyProductAttribute("Alone.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Alone.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

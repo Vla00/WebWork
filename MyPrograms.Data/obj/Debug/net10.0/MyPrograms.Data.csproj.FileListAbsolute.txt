@@ -13,3 +13,20 @@ D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyProg
 D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.genruntimeconfig.cache
 D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\ref\MyPrograms.Data.dll
 D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyProgra.A582D09F.Up2Date
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.deps.json
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.runtimeconfig.json
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.runtimeconfig.dev.json
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.dll
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.pdb
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.csproj.AssemblyReference.cache
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.GeneratedMSBuildEditorConfig.editorconfig
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.AssemblyInfoInputs.cache
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.AssemblyInfo.cs
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.csproj.CoreCompileInputs.cache
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.sourcelink.json
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.dll
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\refint\MyPrograms.Data.dll
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.pdb
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.genruntimeconfig.cache
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\ref\MyPrograms.Data.dll
+D:\Install\programming\ASP NET MVC\net\MyPrograms.Data\obj\Debug\net10.0\MyProgra.A582D09F.Up2Date
