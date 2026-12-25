@@ -11,9 +11,9 @@ namespace Alone.Web.Controllers;
 [AllowAnonymous]
 public class AccountController : Controller
 {
-    private readonly IAuthenticationService _authenticationService;
+    private readonly IAloneAuthenticationService _authenticationService;
 
-    public AccountController(IAuthenticationService authenticationService)
+    public AccountController(IAloneAuthenticationService authenticationService)
     {
         _authenticationService = authenticationService;
     }
