@@ -8,7 +8,7 @@ namespace Alone.Web.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("ByName", "Search");
         }
 
         public IActionResult Privacy()
