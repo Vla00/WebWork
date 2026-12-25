@@ -1,6 +1,6 @@
 namespace Alone.Web.Services;
 
-public interface IAuthenticationService
+public interface IAloneAuthenticationService
 {
     Task<LoginResult> LoginAsync(string login, string password, CancellationToken cancellationToken = default);
 }
