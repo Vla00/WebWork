@@ -1,0 +1,161 @@
+﻿@using DC = DomainComputer.Web;
+@model List<DC.Models.ComputerUserSession>
+
+@{
+    ViewData["Title"] = "Активные пользователи и сеансы";
+
+    var computerName = ViewBag.ComputerName as string ?? "";
+    var computerId = ViewBag.ComputerId as string ?? "";
+
+    var activeCount = Model.Count(x => x.LogonType == 0);
+    var disconnectedCount = Model.Count(x => x.LogonType == 4);
+}
+
+<div class="page-header">
+    <div>
+        <h1>Активные пользователи и сеансы</h1>
+        <p class="muted-text">
+            Компьютер: <strong>@computerName</strong>
+        </p>
+    </div>
+
+    <a asp-action="Details"
+       asp-route-id="@computerId"
+       class="btn-secondary">
+        <i class="bi bi-arrow-left"></i>
+        К компьютеру
+    </a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-icon">
+            <i class="bi bi-people"></i>
+        </div>
+        <div>
+            <div class="stat-card-label">Всего сеансов</div>
+            <div class="stat-card-value">@Model.Count</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-icon">
+            <i class="bi bi-person-check"></i>
+        </div>
+        <div>
+            <div class="stat-card-label">Активные</div>
+            <div class="stat-card-value">@activeCount</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-icon">
+            <i class="bi bi-pause-circle"></i>
+        </div>
+        <div>
+            <div class="stat-card-label">Отключённые</div>
+            <div class="stat-card-value">@disconnectedCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Сеансы пользователей</h3>
+            <p class="muted-text">
+                Данные получены непосредственно с удалённого компьютера
+            </p>
+        </div>
+
+        <a asp-action="Sessions"
+           asp-route-id="@computerId"
+           class="btn-secondary">
+            <i class="bi bi-arrow-clockwise"></i>
+            Обновить
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-person-x"></i>
+            <h3>Интерактивные сеансы не найдены</h3>
+            <p class="muted-text">
+                На момент проверки WMI не вернул интерактивных
+                пользовательских сеансов.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Пользователь</th>
+                        <th>Тип сеанса</th>
+                        <th>Начало сеанса</th>
+                        <th>Идентификатор</th>
+                        <th>Аутентификация</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@session.FullName</strong>
+                            </td>
+
+                            <td>
+                                @if (session.LogonType == 0)
+                                {
+                                    <span class="status-badge status-success">
+                                        <i class="bi bi-person-check"></i>
+                                        @session.LogonTypeName
+                                    </span>
+                                }
+                                else if (session.LogonType == 4)
+                                {
+                                    <span class="status-badge status-info">
+                                        <i class="bi bi-pause-circle"></i>
+                                        @session.LogonTypeName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge">
+                                        @session.LogonTypeName
+                                    </span>
+                                }
+                            </td>
+
+                            <td>@(session.StartTime?.ToString("dd.MM.yyyy HH:mm:ss") ?? "Неизвестно")</td>
+
+                            <td>
+                                @(string.IsNullOrWhiteSpace(session.ClientName)
+                                    ? "—"
+                                    : session.ClientName)
+                            </td>
+
+                            <td>
+                                <code>@session.LogonId</code>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="collection-info">
+    <i class="bi bi-info-circle"></i>
+    <span>
+        Это список интерактивных сеансов, обнаруженных WMI.
+        Он не является гарантированным списком пользователей,
+        которые прямо сейчас работают за компьютером.
+        Отключённые RDP-сеансы также могут оставаться в списке.
+    </span>
+</div>

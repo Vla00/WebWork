@@ -1,0 +1,153 @@
+﻿@using DomainComputer.Web.Models
+@model GroupPolicyItemViewModel
+
+@{
+    ViewData["Title"] = "Информация о политике";
+
+    var enabled = Model.Status == "AllSettingsEnabled";
+    var disabled = Model.Status == "AllSettingsDisabled";
+
+    var statusText = enabled
+        ? "Включена"
+        : disabled
+            ? "Отключена"
+            : Model.Status;
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.Name</h1>
+        <p>Подробная информация о групповой политике</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            <i class="bi bi-pencil"></i>
+            Изменить
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            К списку
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Основная информация</h3>
+
+        @if (enabled)
+        {
+            <span class="badge bg-success">Включена</span>
+        }
+        else if (disabled)
+        {
+            <span class="badge bg-secondary">Отключена</span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">@statusText</span>
+        }
+    </div>
+
+    <div class="p-3">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="text-muted small">Название</div>
+                <div class="fw-semibold">@Model.Name</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="text-muted small">Домен</div>
+                <div class="fw-semibold">@Model.DomainName</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="text-muted small">Владелец</div>
+                <div class="fw-semibold">@Model.Owner</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="text-muted small">Состояние</div>
+                <div class="fw-semibold">@statusText</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="text-muted small">Дата создания</div>
+                <div>
+                    @(Model.CreationTime?.ToString("dd.MM.yyyy HH:mm:ss") ?? "—")
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="text-muted small">Дата изменения</div>
+                <div>
+                    @(Model.ModificationTime?.ToString("dd.MM.yyyy HH:mm:ss") ?? "—")
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="text-muted small">Версия настроек компьютера</div>
+                <div>@Model.ComputerVersion</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="text-muted small">Версия настроек пользователя</div>
+                <div>@Model.UserVersion</div>
+            </div>
+
+            <div class="col-12">
+                <div class="text-muted small">Описание</div>
+                <div>
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "Описание отсутствует"
+                        : Model.Description)
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="text-muted small">Идентификатор GPO</div>
+                <code>@Model.Id.ToString("D")</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel mt-4">
+    <div class="panel-header">
+        <h3>Удаление политики</h3>
+    </div>
+
+    <div class="p-3">
+        <p class="text-muted">
+            Удаление GPO является необратимой операцией.
+            Если политика привязана к подразделениям домена,
+            её удаление может повлиять на применение настроек.
+        </p>
+
+        <form asp-action="Delete"
+              method="post"
+              onsubmit="return confirm('Вы действительно хотите удалить политику «@Model.Name»? Это действие нельзя отменить.');">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i>
+                Удалить политику
+            </button>
+        </form>
+    </div>
+</div>

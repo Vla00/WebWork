@@ -1,0 +1,259 @@
+﻿@using DomainComputer.Web.Models
+@model PoliciesPageViewModel
+
+@{
+    ViewData["Title"] = "Групповые политики";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Групповые политики</h1>
+        <p>Управление групповыми политиками Active Directory</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Policies"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-clockwise"></i>
+            Обновить
+        </a>
+
+        <a asp-controller="Policies"
+           asp-action="Create"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i>
+            Создать политику
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">
+        <strong>Не удалось получить групповые политики.</strong>
+        <div class="mt-2">@Model.ErrorMessage</div>
+    </div>
+}
+else
+{
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-card-title">Всего политик</div>
+            <div class="stat-card-value">@Model.TotalCount</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-title">Включено</div>
+            <div class="stat-card-value">@Model.EnabledCount</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-title">Отключено</div>
+            <div class="stat-card-value">@Model.DisabledCount</div>
+        </div>
+    </div>
+
+    <div class="panel mt-4">
+        <div class="panel-header">
+            <div>
+                <h3>Политики домена</h3>
+                <div class="text-muted">
+                    Домен: <strong>@Model.DomainName</strong>
+                </div>
+            </div>
+
+            @if (Model.LastUpdated.HasValue)
+            {
+                <div class="text-muted">
+                    Обновлено:
+                    @Model.LastUpdated.Value.ToString("dd.MM.yyyy HH:mm:ss")
+                </div>
+            }
+        </div>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text"
+                       id="policySearch"
+                       placeholder="Поиск по названию, владельцу или описанию..." />
+            </div>
+
+            <select id="policyStatus" class="form-select">
+                <option value="">Все политики</option>
+                <option value="enabled">Полностью включённые</option>
+                <option value="disabled">Полностью отключённые</option>
+                <option value="partial">Частично отключённые</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Название политики</th>
+                        <th>Состояние</th>
+                        <th>Владелец</th>
+                        <th>Изменена</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody id="policyTableBody">
+                    @foreach (var policy in Model.Policies.OrderBy(x => x.Name))
+                    {
+                        var enabled = policy.Status == "AllSettingsEnabled";
+                        var disabled = policy.Status == "AllSettingsDisabled";
+
+                        var statusText = enabled
+                            ? "Включена"
+                            : disabled
+                                ? "Отключена"
+                                : policy.Status;
+
+                        var filterStatus = enabled
+                            ? "enabled"
+                            : disabled
+                                ? "disabled"
+                                : "partial";
+
+                        <tr class="policy-row"
+                            data-name="@($"{policy.Name} {policy.Owner} {policy.Description}".ToLowerInvariant())"
+                            data-status="@filterStatus">
+
+                            <td>
+                                <div class="computer-name">
+                                    <i class="bi bi-file-earmark-text"></i>
+
+                                    <a asp-controller="Policies"
+                                       asp-action="Details"
+                                       asp-route-id="@policy.Id">
+                                        @policy.Name
+                                    </a>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(policy.Description))
+                                {
+                                    <div class="text-muted small mt-1">
+                                        @policy.Description
+                                    </div>
+                                }
+                            </td>
+
+                            <td>
+                                @if (enabled)
+                                {
+                                    <span class="badge bg-success">Включена</span>
+                                }
+                                else if (disabled)
+                                {
+                                    <span class="badge bg-secondary">Отключена</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        @statusText
+                                    </span>
+                                }
+                            </td>
+
+                            <td>@policy.Owner</td>
+
+                            <td>
+                                @(policy.ModificationTime?.ToString("dd.MM.yyyy HH:mm") ?? "—")
+                            </td>
+
+                            <td>
+                                <a asp-controller="Policies"
+                                   asp-action="Details"
+                                   asp-route-id="@policy.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Подробнее">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a asp-controller="Policies"
+                                   asp-action="Edit"
+                                   asp-route-id="@policy.Id"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Изменить">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div id="noPolicies"
+                 class="text-muted text-center p-4"
+                 style="display:none;">
+                Политики не найдены.
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const search = document.getElementById("policySearch");
+            const status = document.getElementById("policyStatus");
+
+            const rows = Array.from(
+                document.querySelectorAll(".policy-row")
+            );
+
+            const noPolicies = document.getElementById("noPolicies");
+
+            if (!search || !status) return;
+
+            function applyFilters() {
+                const query = search.value.trim().toLowerCase();
+                const selectedStatus = status.value;
+
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const name = row.dataset.name || "";
+                    const rowStatus = row.dataset.status || "";
+
+                    const matchesName = name.includes(query);
+                    const matchesStatus =
+                        !selectedStatus || rowStatus === selectedStatus;
+
+                    const visible = matchesName && matchesStatus;
+
+                    row.style.display = visible ? "" : "none";
+
+                    if (visible) visibleCount++;
+                });
+
+                if (noPolicies) {
+                    noPolicies.style.display =
+                        visibleCount === 0 ? "block" : "none";
+                }
+            }
+
+            search.addEventListener("input", applyFilters);
+            status.addEventListener("change", applyFilters);
+
+            applyFilters();
+        });
+    </script>
+}

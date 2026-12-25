@@ -1,0 +1,165 @@
+﻿@using DC = DomainComputer.Web;
+@model DC.Models.DomainComputer
+
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.Name</h1>
+        <p>Подробная информация о компьютере из Active Directory</p>
+    </div>
+
+    <a asp-action="Index" class="btn-secondary">
+        <i class="bi bi-arrow-left"></i>
+        Назад к списку
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="computer-profile">
+
+    <div class="computer-profile-icon">
+        <i class="bi bi-pc-display"></i>
+    </div>
+
+    <div class="computer-profile-info">
+        <h2>@Model.Name</h2>
+        <p>@(Model.DnsHostName ?? "DNS-имя отсутствует")</p>
+
+        @if (Model.NetworkStatus ==
+            DC.Models.ComputerNetworkStatus.Online)
+        {
+            <span class="status-label online">Отвечает по сети</span>
+        }
+        else
+        {
+            <span class="status-label offline">Нет ответа по сети</span>
+        }
+    </div>
+</div>
+
+<div class="details-grid">
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-windows"></i> Операционная система</h3>
+        </div>
+
+        <div class="details-row">
+            <span>Система</span>
+            <strong>@(Model.OperatingSystem ?? "Нет данных")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Версия</span>
+            <strong>@(Model.OperatingSystemVersion ?? "Нет данных")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Service Pack</span>
+            <strong>@(Model.ServicePack ?? "—")</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-diagram-3"></i> Active Directory</h3>
+        </div>
+
+        <div class="details-row">
+            <span>Имя учётной записи</span>
+            <strong>@Model.SamAccountName</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Подразделение</span>
+            <strong>@(Model.OrganizationalUnit ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Состояние учётной записи</span>
+            <strong>@(Model.Enabled ? "Активна" : "Отключена")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Дата создания</span>
+            <strong>@(Model.Created?.ToString("dd.MM.yyyy HH:mm") ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Последний вход</span>
+            <strong>@(Model.LastLogon?.ToString("dd.MM.yyyy HH:mm") ?? "—")</strong>
+        </div>
+    </div>
+
+    <div class="panel full-width">
+        <div class="panel-header">
+            <h3><i class="bi bi-info-circle"></i> Дополнительная информация</h3>
+        </div>
+
+        <div class="details-row">
+            <span>Описание</span>
+            <strong>@(Model.Description ?? "Нет описания")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Distinguished Name</span>
+            <strong class="break-word">@Model.DistinguishedName</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Время ответа Ping</span>
+            <strong>
+                @(Model.ResponseTimeMs.HasValue
+                    ? $"{Model.ResponseTimeMs} мс"
+                    : "Нет ответа")
+            </strong>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Техническая информация</h3>
+    </div>
+
+    <p class="muted-text">
+        Получить характеристики оборудования и операционной системы
+        непосредственно с компьютера.
+    </p>
+
+    <a asp-action="SystemInfo"
+       asp-route-id="@Model.SamAccountName"
+       class="btn-primary">
+        <i class="bi bi-cpu"></i>
+        Получить характеристики
+    </a>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Активные пользователи и сеансы</h3>
+    </div>
+
+    <p class="muted-text">
+        Посмотреть пользователей, вошедших в систему,
+        включая подключения через удалённый рабочий стол.
+    </p>
+
+    <a asp-action="Sessions"
+       asp-route-id="@Model.SamAccountName"
+       class="btn-primary">
+        <i class="bi bi-people"></i>
+        Посмотреть сеансы
+    </a>
+</div>

@@ -1,0 +1,15 @@
+D:\Программирование\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.deps.json
+D:\Программирование\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.runtimeconfig.json
+D:\Программирование\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.dll
+D:\Программирование\net\MyPrograms.Data\bin\Debug\net10.0\MyPrograms.Data.pdb
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.csproj.AssemblyReference.cache
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.GeneratedMSBuildEditorConfig.editorconfig
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.AssemblyInfoInputs.cache
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.AssemblyInfo.cs
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.csproj.CoreCompileInputs.cache
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.dll
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\refint\MyPrograms.Data.dll
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.pdb
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyPrograms.Data.genruntimeconfig.cache
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\ref\MyPrograms.Data.dll
+D:\Программирование\net\MyPrograms.Data\obj\Debug\net10.0\MyProgra.A582D09F.Up2Date

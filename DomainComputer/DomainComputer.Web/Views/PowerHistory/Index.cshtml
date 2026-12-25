@@ -1,0 +1,839 @@
+﻿@using DC = DomainComputer.Web;
+@model DC.Models.PowerHistoryPageViewModel
+
+@{
+    ViewData["Title"] = "История включений и выключений";
+
+    // Момент формирования страницы.
+    var pageLoadedAt = DateTime.Now;
+
+    string FormatDuration(TimeSpan duration)
+    {
+        var totalMinutes = Math.Max(0, (long)duration.TotalMinutes);
+        var hours = totalMinutes / 60;
+        var minutes = totalMinutes % 60;
+
+        return hours > 0
+            ? $"{hours} ч {minutes:D2} мин"
+            : $"{minutes} мин";
+    }
+
+    TimeSpan? GetPeriodDuration(
+        DC.Models.ComputerPowerPeriodViewModel period)
+    {
+        // Если компьютер выключился — берём реальное время.
+        if (period.EndTime.HasValue)
+            return period.EndTime.Value - period.StartTime;
+
+        // Если интервал ещё открыт, считаем до загрузки страницы.
+        if (Model.SelectedDate == DateOnly.FromDateTime(pageLoadedAt))
+            return pageLoadedAt - period.StartTime;
+
+        // Для прошлых дат не подставляем сегодняшнее время.
+        return null;
+    }
+
+    TimeSpan GetComputerTotal(
+        DC.Models.ComputerPowerHistoryViewModel computer)
+    {
+        long ticks = 0;
+
+        foreach (var period in computer.Periods)
+        {
+            var duration = GetPeriodDuration(period);
+
+            if (duration.HasValue && duration.Value > TimeSpan.Zero)
+                ticks += duration.Value.Ticks;
+        }
+
+        return TimeSpan.FromTicks(ticks);
+    }
+}
+
+<div class="page-header">
+    <div>
+        <h1>История включений и выключений</h1>
+        <p>Время работы компьютеров за выбранную дату</p>
+    </div>
+
+    <form method="get" class="power-history-date">
+        <input type="date"
+               name="date"
+               value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+
+        <button type="submit" class="btn-primary">
+            <i class="bi bi-search"></i>
+            Показать
+        </button>
+    </form>
+</div>
+
+<div class="stats-grid power-history-stats">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-pc-display"></i>
+        </div>
+        <div>
+            <span>Всего компьютеров</span>
+            <strong>@Model.TotalComputers</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+            <span>Получена история</span>
+            <strong>@Model.AvailableComputers</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-exclamation-circle"></i>
+        </div>
+        <div>
+            <span>Ошибки получения</span>
+            <strong>@Model.UnavailableComputers</strong>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel power-history-panel">
+
+    <div class="panel-header">
+        <div>
+            <h3>Компьютеры</h3>
+            <div class="table-subtitle">
+                @Model.SelectedDate.ToString("dd.MM.yyyy")
+            </div>
+        </div>
+
+        <div class="power-history-toolbar">
+
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="search"
+                       id="computerSearch"
+                       placeholder="Поиск компьютера..." />
+            </div>
+
+            <select id="computerFilter" class="power-history-select">
+                <option value="all">Все компьютеры</option>
+                <option value="available">Доступные</option>
+                <option value="unavailable">С ошибками</option>
+                <option value="worked">Работали</option>
+                <option value="notworked">Не работали</option>
+            </select>
+
+            <select id="computerSort" class="power-history-select">
+                <option value="name">По имени</option>
+                <option value="time-desc">По времени работы ↓</option>
+                <option value="time-asc">По времени работы ↑</option>
+                <option value="starts-desc">По количеству запусков</option>
+            </select>
+
+        </div>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="data-table power-history-table">
+
+            <thead>
+                <tr>
+                    <th>Компьютер</th>
+                    <th>Запуски</th>
+                    <th>Общее время работы</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody id="computerTableBody">
+
+                @for (int i = 0; i < Model.Computers.Count; i++)
+                {
+                    var computer = Model.Computers[i];
+
+                    var hasPeriods = computer.Periods.Count > 0;
+
+                    var hasUnexpected = computer.Periods.Any(
+                        p => p.IsUnexpectedShutdown);
+
+                    var hasOpenPeriod = computer.Periods.Any(
+                        p => !p.EndTime.HasValue);
+
+                    var totalWorkingTime = GetComputerTotal(computer);
+                    var totalSeconds = (long)totalWorkingTime.TotalSeconds;
+
+                    <tr class="computer-row"
+                        data-index="@i"
+                        data-name="@computer.ComputerName.ToLowerInvariant()"
+                        data-available="@(computer.IsAvailable ? "1" : "0")"
+                        data-worked="@(hasPeriods ? "1" : "0")"
+                        data-time="@totalSeconds"
+                        data-starts="@computer.StartupCount">
+
+                        <td>
+                            <div class="computer-name">
+                                <div class="table-icon">
+                                    <i class="bi bi-pc-display"></i>
+                                </div>
+
+                                <div>
+                                    <strong>@computer.ComputerName</strong>
+
+                                    @if (computer.IsAvailable && !hasPeriods)
+                                    {
+                                        <small>Нет запусков за выбранную дату</small>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            @if (hasPeriods)
+                            {
+                                <strong>@computer.StartupCount</strong>
+                            }
+                            else
+                            {
+                                <span class="muted-text">0</span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (hasPeriods)
+                            {
+                                <strong class="power-history-total">
+                                    @FormatDuration(totalWorkingTime)
+                                </strong>
+                            }
+                            else
+                            {
+                                <span class="muted-text">—</span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (!computer.IsAvailable)
+                            {
+                                <span class="status-label offline">
+                                    <i class="bi bi-circle-fill"></i>
+                                    Ошибка
+                                </span>
+                            }
+                            else if (hasUnexpected)
+                            {
+                                <span class="status-label warning">
+                                    <i class="bi bi-circle-fill"></i>
+                                    Неожиданное отключение
+                                </span>
+                            }
+                            else if (hasOpenPeriod)
+                            {
+                                <span class="status-label online">
+                                    <i class="bi bi-circle-fill"></i>
+                                    Не завершён
+                                </span>
+                            }
+                            else if (hasPeriods)
+                            {
+                                <span class="status-label online">
+                                    <i class="bi bi-circle-fill"></i>
+                                    Работал
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-label unknown">
+                                    <i class="bi bi-circle-fill"></i>
+                                    Нет запусков
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                    class="table-action power-history-toggle"
+                                    title="Подробнее"
+                                    aria-expanded="false">
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    <tr class="power-history-details" data-index="@i">
+                        <td colspan="5">
+
+                            @if (!computer.IsAvailable)
+                            {
+                                <div class="alert-error">
+                                    <strong>Не удалось получить журнал событий</strong>
+                                    <div class="mt-1">
+                                        @computer.ErrorMessage
+                                    </div>
+                                </div>
+                            }
+                            else if (!hasPeriods)
+                            {
+                                <div class="muted-text">
+                                    За выбранную дату события запуска не обнаружены.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="power-history-expanded">
+
+                                    <div class="power-history-expanded-header">
+                                        <div>
+                                            <strong>@computer.ComputerName</strong>
+                                            <small>
+                                                История за @Model.SelectedDate.ToString("dd.MM.yyyy")
+                                            </small>
+                                        </div>
+
+                                        <div class="power-history-expanded-total">
+                                            <small>Общее время работы</small>
+                                            <strong>@FormatDuration(totalWorkingTime)</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="power-history-periods">
+
+                                        @for (int j = 0; j < computer.Periods.Count; j++)
+                                        {
+                                            var period = computer.Periods[j];
+                                            var periodDuration = GetPeriodDuration(period);
+
+                                            <div class="power-history-period">
+
+                                                <div class="power-history-period-number">
+                                                    @(j + 1)
+                                                </div>
+
+                                                <div class="power-history-period-content">
+
+                                                    <div class="power-history-period-time">
+
+                                                        @if (period.StartedBeforeDay)
+                                                        {
+                                                            <span>До 00:00</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>@period.StartTime.ToString("HH:mm:ss")</span>
+                                                        }
+
+                                                        <i class="bi bi-arrow-right"></i>
+
+                                                        @if (period.EndTime.HasValue)
+                                                        {
+                                                            <span>@period.EndTime.Value.ToString("HH:mm:ss")</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="period-open">Не завершён</span>
+                                                        }
+
+                                                    </div>
+
+                                                    <div class="power-history-period-description">
+
+                                                        @if (periodDuration.HasValue)
+                                                        {
+                                                            <span>
+                                                                Работал @FormatDuration(periodDuration.Value)
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>Продолжительность пока неизвестна</span>
+                                                        }
+
+                                                        @if (period.IsUnexpectedShutdown)
+                                                        {
+                                                            <span class="period-warning">
+                                                                <i class="bi bi-exclamation-triangle"></i>
+                                                                Неожиданное отключение
+                                                            </span>
+                                                        }
+
+                                                    </div>
+
+                                                    @if (!string.IsNullOrWhiteSpace(period.ShutdownDescription))
+                                                    {
+                                                        <div class="power-history-period-note">
+                                                            @period.ShutdownDescription
+                                                        </div>
+                                                    }
+
+                                                </div>
+
+                                                @if (period.Duration.HasValue)
+                                                {
+                                                    <div class="power-history-period-duration">
+                                                        @FormatDuration(periodDuration.Value)
+                                                    </div>
+                                                }
+
+                                            </div>
+                                        }
+
+                                    </div>
+
+                                    <div class="power-history-summary">
+                                        <span>Общее время работы за день</span>
+                                        <strong>@FormatDuration(totalWorkingTime)</strong>
+                                    </div>
+
+                                </div>
+                            }
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        <div id="noFilteredResults" class="empty-state d-none">
+            <i class="bi bi-search"></i>
+            <h3>Компьютеры не найдены</h3>
+            <p>Измени поисковый запрос или параметры фильтрации.</p>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="collection-info">
+    <i class="bi bi-info-circle"></i>
+    История формируется по журналам событий Windows удалённых компьютеров.
+    При неожиданном завершении работы точное время отключения может быть неизвестно.
+</div>
+
+<style>
+    .power-history-date {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .power-history-date input,
+        .power-history-select {
+            height: 39px;
+            padding: 0 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: white;
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        .power-history-date button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+    .power-history-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .power-history-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+        .power-history-toolbar .search-box {
+            width: 220px;
+        }
+
+    .power-history-select {
+        min-width: 150px;
+    }
+
+    .power-history-panel {
+        padding: 0;
+        overflow: hidden;
+    }
+
+        .power-history-panel .panel-header {
+            padding: 20px 22px;
+            margin: 0;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+    .power-history-table {
+        min-width: 760px;
+    }
+
+        .power-history-table tbody .computer-row {
+            cursor: pointer;
+        }
+
+        .power-history-table .computer-row.active {
+            background: #f5f8ff;
+        }
+
+    .power-history-total {
+        color: #219765;
+        font-size: 13px;
+    }
+
+    .status-label.warning {
+        background: #fff2df;
+        color: #c78629;
+    }
+
+    .power-history-toggle {
+        border: 0;
+        cursor: pointer;
+    }
+
+        .power-history-toggle i {
+            transition: transform .2s ease;
+        }
+
+        .power-history-toggle.expanded i {
+            transform: rotate(180deg);
+        }
+
+    .power-history-details td {
+        padding: 0 !important;
+        background: #f8faff;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .power-history-expanded {
+        padding: 22px 30px 24px 56px;
+        max-width: 1050px;
+    }
+
+    .power-history-expanded-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 18px;
+    }
+
+        .power-history-expanded-header > div:first-child strong,
+        .power-history-expanded-header small {
+            display: block;
+        }
+
+        .power-history-expanded-header small {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+    .power-history-expanded-total {
+        text-align: right;
+    }
+
+        .power-history-expanded-total strong {
+            display: block;
+            color: #219765;
+            font-size: 19px;
+            margin-top: 3px;
+        }
+
+    .power-history-periods {
+        border-top: 1px solid var(--border);
+    }
+
+    .power-history-period {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .power-history-period-number {
+        width: 25px;
+        height: 25px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        background: #eaf1ff;
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .power-history-period-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .power-history-period-time {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+        .power-history-period-time i {
+            color: #9aa5b5;
+            font-size: 12px;
+        }
+
+    .power-history-period-description {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .period-open {
+        color: #219765;
+    }
+
+    .period-warning {
+        color: #c78629;
+    }
+
+    .power-history-period-note {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .power-history-period-duration {
+        flex-shrink: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #219765;
+        padding-top: 4px;
+    }
+
+    .power-history-summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0 0;
+        margin-top: 4px;
+    }
+
+        .power-history-summary span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .power-history-summary strong {
+            font-size: 17px;
+            color: #219765;
+        }
+
+    @@media (max-width: 900px) {
+        .power-history-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .power-history-expanded {
+            padding: 18px;
+        }
+    }
+
+    @@media (max-width: 750px) {
+        .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .power-history-date {
+            width: 100%;
+        }
+
+            .power-history-date input {
+                flex: 1;
+                min-width: 0;
+            }
+
+        .power-history-toolbar {
+            width: 100%;
+        }
+
+            .power-history-toolbar .search-box {
+                width: 100%;
+            }
+
+        .power-history-select {
+            flex: 1;
+            min-width: 0;
+        }
+        /* Строка подробностей скрыта по умолчанию */
+        .power-history-table tbody tr.power-history-details {
+            display: none !important;
+        }
+            /* Показываем только при раскрытии */
+            .power-history-table tbody tr.power-history-details.is-open {
+                display: table-row !important;
+            }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tbody = document.getElementById("computerTableBody");
+        const searchInput = document.getElementById("computerSearch");
+        const filterSelect = document.getElementById("computerFilter");
+        const sortSelect = document.getElementById("computerSort");
+        const noResults = document.getElementById("noFilteredResults");
+
+        if (!tbody || !searchInput || !filterSelect || !sortSelect || !noResults)
+            return;
+
+        // Каждая строка компьютера идёт непосредственно перед подробностями.
+        function getPairs() {
+            return Array.from(tbody.querySelectorAll(".computer-row"))
+                .map(row => {
+                    const details = row.nextElementSibling;
+
+                    return {
+                        row: row,
+                        details: details?.classList.contains("power-history-details")
+                            ? details
+                            : null
+                    };
+                })
+                .filter(pair => pair.details !== null);
+        }
+
+        function closePair(pair) {
+            pair.details.classList.remove("is-open");
+            pair.row.classList.remove("active");
+
+            const button = pair.row.querySelector(".power-history-toggle");
+
+            if (button) {
+                button.classList.remove("expanded");
+                button.setAttribute("aria-expanded", "false");
+            }
+        }
+
+        function togglePair(pair) {
+            const isOpen = pair.details.classList.contains("is-open");
+
+            if (isOpen) {
+                closePair(pair);
+                return;
+            }
+
+            pair.details.classList.add("is-open");
+            pair.row.classList.add("active");
+
+            const button = pair.row.querySelector(".power-history-toggle");
+
+            if (button) {
+                button.classList.add("expanded");
+                button.setAttribute("aria-expanded", "true");
+            }
+        }
+
+        function applyFilters() {
+            const search = searchInput.value.trim().toLowerCase();
+            const filter = filterSelect.value;
+
+            let visibleCount = 0;
+
+            getPairs().forEach(pair => {
+                const row = pair.row;
+
+                const name = row.dataset.name || "";
+                const available = row.dataset.available === "1";
+                const worked = row.dataset.worked === "1";
+
+                let visible = name.includes(search);
+
+                if (filter === "available")
+                    visible = visible && available;
+
+                if (filter === "unavailable")
+                    visible = visible && !available;
+
+                if (filter === "worked")
+                    visible = visible && available && worked;
+
+                if (filter === "notworked")
+                    visible = visible && available && !worked;
+
+                row.classList.toggle("d-none", !visible);
+
+                if (!visible)
+                    closePair(pair);
+
+                if (visible)
+                    visibleCount++;
+            });
+
+            noResults.classList.toggle("d-none", visibleCount > 0);
+        }
+
+        function applySorting() {
+            const pairs = getPairs();
+            const sort = sortSelect.value;
+
+            pairs.sort((a, b) => {
+                if (sort === "name")
+                    return a.row.dataset.name.localeCompare(b.row.dataset.name);
+
+                if (sort === "time-desc")
+                    return Number(b.row.dataset.time) - Number(a.row.dataset.time);
+
+                if (sort === "time-asc")
+                    return Number(a.row.dataset.time) - Number(b.row.dataset.time);
+
+                if (sort === "starts-desc")
+                    return Number(b.row.dataset.starts) - Number(a.row.dataset.starts);
+
+                return 0;
+            });
+
+            pairs.forEach(pair => {
+                tbody.appendChild(pair.row);
+                tbody.appendChild(pair.details);
+            });
+
+            applyFilters();
+        }
+
+        tbody.addEventListener("click", function (event) {
+            const row = event.target.closest(".computer-row");
+
+            if (!row)
+                return;
+
+            const pair = getPairs().find(x => x.row === row);
+
+            if (pair)
+                togglePair(pair);
+        });
+
+        searchInput.addEventListener("input", applyFilters);
+        filterSelect.addEventListener("change", applyFilters);
+        sortSelect.addEventListener("change", applySorting);
+
+        applySorting();
+    });
+</script>

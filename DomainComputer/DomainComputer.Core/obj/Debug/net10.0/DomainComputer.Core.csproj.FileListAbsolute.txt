@@ -1,0 +1,12 @@
+D:\Программирование\net\DomainComputer\DomainComputer.Core\bin\Debug\net10.0\DomainComputer.Core.deps.json
+D:\Программирование\net\DomainComputer\DomainComputer.Core\bin\Debug\net10.0\DomainComputer.Core.dll
+D:\Программирование\net\DomainComputer\DomainComputer.Core\bin\Debug\net10.0\DomainComputer.Core.pdb
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\DomainComputer.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\DomainComputer.Core.AssemblyInfoInputs.cache
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\DomainComputer.Core.AssemblyInfo.cs
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\DomainComputer.Core.csproj.CoreCompileInputs.cache
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\DomainComputer.Core.dll
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\refint\DomainComputer.Core.dll
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\DomainComputer.Core.pdb
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\ref\DomainComputer.Core.dll
+D:\Программирование\net\DomainComputer\DomainComputer.Core\obj\Debug\net10.0\DomainCo.17DA0EB4.Up2Date

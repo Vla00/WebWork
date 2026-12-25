@@ -1,0 +1,290 @@
+﻿@using DC = DomainComputer.Web;
+@model DC.Models.ComputerSystemInfo
+
+@{
+    ViewData["Title"] = "Техническая информация";
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.ComputerName</h1>
+        <p>Технические характеристики компьютера</p>
+    </div>
+
+    <a asp-action="Index" class="btn-secondary">
+        <i class="bi bi-arrow-left"></i>
+        К компьютерам
+    </a>
+</div>
+
+<div class="computer-profile">
+    <div class="computer-profile-icon">
+        <i class="bi bi-pc-display-horizontal"></i>
+    </div>
+
+    <div class="computer-profile-info">
+        <h2>@Model.ComputerName</h2>
+        <p>@Model.Manufacturer @Model.Model</p>
+        <span class="status-label online">
+            <i class="bi bi-check-circle"></i>
+            Информация получена
+        </span>
+    </div>
+</div>
+
+<div class="system-info-grid">
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-windows"></i> Операционная система</h3>
+        </div>
+
+        <div class="details-row">
+            <span>Windows</span>
+            <strong>@(Model.OperatingSystem ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Версия</span>
+            <strong>@(Model.WindowsVersion ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Сборка</span>
+            <strong>@(Model.WindowsBuild ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Разрядность</span>
+            <strong>@(Model.WindowsArchitecture ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Последняя загрузка</span>
+            <strong>
+                @(Model.LastBootTime?.ToString("dd.MM.yyyy HH:mm") ?? "—")
+            </strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-cpu"></i> Процессор</h3>
+        </div>
+
+        <div class="hardware-main-value">
+            @(Model.ProcessorName ?? "Нет данных")
+        </div>
+
+        <div class="details-row">
+            <span>Физические ядра</span>
+            <strong>@Model.ProcessorCores</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Логические процессоры</span>
+            <strong>@Model.LogicalProcessors</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-memory"></i> Оперативная память</h3>
+        </div>
+
+        <div class="hardware-main-value">
+            @Model.TotalMemoryGb.ToString("N2") ГБ
+        </div>
+
+        <div class="details-row">
+            <span>Общий объём</span>
+            <strong>@Model.TotalMemoryGb.ToString("N2") ГБ</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3><i class="bi bi-person-circle"></i> Система и пользователь</h3>
+        </div>
+
+        <div class="details-row">
+            <span>Производитель</span>
+            <strong>@(Model.Manufacturer ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Модель</span>
+            <strong>@(Model.Model ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Домен</span>
+            <strong>@(Model.Domain ?? "—")</strong>
+        </div>
+
+        <div class="details-row">
+            <span>Текущий пользователь</span>
+            <strong>@(Model.CurrentUser ?? "Нет активного пользователя")</strong>
+        </div>
+    </div>
+
+    <div class="panel full-width">
+        <div class="panel-header">
+            <h3><i class="bi bi-device-hdd"></i> Физические накопители</h3>
+            <span class="table-counter">@Model.Disks.Count шт.</span>
+        </div>
+
+        @if (Model.Disks.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Устройство</th>
+                            <th>Модель</th>
+                            <th>Интерфейс</th>
+                            <th>Объём</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var disk in Model.Disks)
+                        {
+                            <tr>
+                                <td>@disk.Name</td>
+                                <td>@(disk.Model ?? "—")</td>
+                                <td>@(disk.InterfaceType ?? "—")</td>
+                                <td><strong>@disk.SizeGb.ToString("N2") ГБ</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="muted-text">Информация о физических накопителях отсутствует.</p>
+        }
+    </div>
+
+    <div class="panel full-width">
+        <div class="panel-header">
+            <h3><i class="bi bi-hdd"></i> Логические диски</h3>
+            <span class="table-counter">@Model.LogicalDisks.Count шт.</span>
+        </div>
+
+        @if (Model.LogicalDisks.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Диск</th>
+                            <th>Название</th>
+                            <th>Объём</th>
+                            <th>Занято</th>
+                            <th>Свободно</th>
+                            <th>Использование</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var disk in Model.LogicalDisks)
+                        {
+                            <tr>
+                                <td><strong>@disk.Drive</strong></td>
+                                <td>@(disk.VolumeName ?? "—")</td>
+                                <td>@disk.SizeGb.ToString("N2") ГБ</td>
+                                <td>@disk.UsedSpaceGb.ToString("N2") ГБ</td>
+                                <td>@disk.FreeSpaceGb.ToString("N2") ГБ</td>
+                                <td>
+                                    <div class="disk-usage">
+                                        <div class="disk-progress">
+                                            <div style="width: @disk.UsedPercent.ToString(
+                                                 System.Globalization.CultureInfo.InvariantCulture)%">
+                                            </div>
+                                        </div>
+                                        <span>@disk.UsedPercent.ToString("N1")%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="muted-text">Информация о логических дисках отсутствует.</p>
+        }
+    </div>
+
+    <div class="panel full-width">
+        <div class="panel-header">
+            <h3><i class="bi bi-gpu-card"></i> Видеокарты</h3>
+        </div>
+
+        @if (Model.VideoCards.Count > 0)
+        {
+            @foreach (var video in Model.VideoCards)
+            {
+                <div class="hardware-item">
+                    <div class="hardware-item-icon">
+                        <i class="bi bi-gpu-card"></i>
+                    </div>
+
+                    <div class="hardware-item-info">
+                        <strong>@video.Name</strong>
+                        <span>@(video.VideoProcessor ?? "—")</span>
+                        <small>
+                            Драйвер: @(video.DriverVersion ?? "—")
+                            · Память: @(video.AdapterRamMb?.ToString() ?? "—") МБ
+                        </small>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="muted-text">Видеокарты не обнаружены.</p>
+        }
+    </div>
+
+    <div class="panel full-width">
+        <div class="panel-header">
+            <h3><i class="bi bi-ethernet"></i> Сетевые адаптеры</h3>
+        </div>
+
+        @if (Model.NetworkAdapters.Count > 0)
+        {
+            @foreach (var adapter in Model.NetworkAdapters)
+            {
+                <div class="network-item">
+                    <strong>@adapter.Name</strong>
+
+                    <div class="details-row">
+                        <span>MAC-адрес</span>
+                        <strong>@(adapter.MacAddress ?? "—")</strong>
+                    </div>
+
+                    <div class="details-row">
+                        <span>IP-адреса</span>
+                        <strong>
+                            @(adapter.IpAddresses.Count > 0
+                                ? string.Join(", ", adapter.IpAddresses)
+                                : "—")
+                        </strong>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="muted-text">Сетевые адаптеры не обнаружены.</p>
+        }
+    </div>
+
+</div>
+
+<div class="collection-info">
+    <i class="bi bi-clock"></i>
+    Информация получена: @Model.CollectedAt.ToString("dd.MM.yyyy HH:mm:ss")
+</div>

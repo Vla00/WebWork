@@ -1,0 +1,113 @@
+﻿@{
+    ViewData["Title"] = "Обзор организации";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Обзор организации</h1>
+        <p>Общее состояние доменной инфраструктуры</p>
+    </div>
+
+    <div class="page-date">
+        <i class="bi bi-calendar3"></i>
+        @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+    </div>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-pc-display"></i>
+        </div>
+        <div>
+            <span>Компьютеры</span>
+            <strong>—</strong>
+            <small>Будет получено из Active Directory</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-wifi"></i>
+        </div>
+        <div>
+            <span>В сети</span>
+            <strong>—</strong>
+            <small>Текущий статус компьютеров</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <i class="bi bi-people"></i>
+        </div>
+        <div>
+            <span>Пользователи</span>
+            <strong>—</strong>
+            <small>Учётные записи домена</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-person-check"></i>
+        </div>
+        <div>
+            <span>Активные сеансы</span>
+            <strong>—</strong>
+            <small>Авторизованные пользователи</small>
+        </div>
+    </div>
+
+</div>
+
+<div class="content-grid">
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Состояние системы</h3>
+            <span class="status-badge status-waiting">Ожидает подключения</span>
+        </div>
+
+        <div class="system-row">
+            <span>Домен</span>
+            <strong>@User.FindFirst("Domain")?.Value</strong>
+        </div>
+
+        <div class="system-row">
+            <span>Пользователь</span>
+            <strong>@User.Identity?.Name</strong>
+        </div>
+
+        <div class="system-row">
+            <span>Сбор информации</span>
+            <strong>Ещё не запущен</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Быстрые действия</h3>
+        </div>
+
+        <a asp-controller="Computers" asp-action="Index" class="quick-link">
+            <i class="bi bi-pc-display"></i>
+            Список компьютеров
+            <i class="bi bi-chevron-right"></i>
+        </a>
+
+        <a asp-controller="Users" asp-action="Index" class="quick-link">
+            <i class="bi bi-people"></i>
+            Пользователи домена
+            <i class="bi bi-chevron-right"></i>
+        </a>
+
+        <a asp-controller="Events" asp-action="Index" class="quick-link">
+            <i class="bi bi-clock-history"></i>
+            Журнал событий
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+
+</div>

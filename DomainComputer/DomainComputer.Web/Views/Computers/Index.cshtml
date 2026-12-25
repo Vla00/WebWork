@@ -1,0 +1,215 @@
+﻿@using DC = DomainComputer.Web;
+@model List<DC.Models.DomainComputer>
+
+@{
+    ViewData["Title"] = "Компьютеры";
+
+    var online = Model.Count(x =>
+        x.NetworkStatus == DC.Models.ComputerNetworkStatus.Online);
+
+    var noResponse = Model.Count(x =>
+        x.NetworkStatus == DC.Models.ComputerNetworkStatus.NoResponse);
+
+    var unknown = Model.Count(x =>
+        x.NetworkStatus == DC.Models.ComputerNetworkStatus.Unknown);
+}
+
+<div class="page-header">
+    <div>
+        <h1>Компьютеры</h1>
+        <p>Компьютеры, зарегистрированные в Active Directory</p>
+    </div>
+
+    <a asp-action="Index" class="btn-primary">
+        <i class="bi bi-arrow-clockwise"></i>
+        Обновить
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert-error">@TempData["Error"]</div>
+}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-pc-display"></i>
+        </div>
+        <div>
+            <span>Всего компьютеров</span>
+            <strong>@Model.Count</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-wifi"></i>
+        </div>
+        <div>
+            <span>Отвечают по сети</span>
+            <strong>@online</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-wifi-off"></i>
+        </div>
+        <div>
+            <span>Нет ответа</span>
+            <strong>@noResponse</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <i class="bi bi-question-circle"></i>
+        </div>
+        <div>
+            <span>Не проверены</span>
+            <strong>@unknown</strong>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+
+    <div class="toolbar">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input id="computerSearch"
+                   type="text"
+                   placeholder="Поиск по имени, ОС, подразделению..." />
+        </div>
+
+        <span class="table-counter">
+            Записей: @Model.Count
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table" id="computersTable">
+            <thead>
+                <tr>
+                    <th>Компьютер</th>
+                    <th>Операционная система</th>
+                    <th>Подразделение</th>
+                    <th>Последняя активность</th>
+                    <th>Сеть</th>
+                    <th>Учётная запись</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var computer in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="computer-name">
+                                <div class="table-icon">
+                                    <i class="bi bi-pc-display"></i>
+                                </div>
+                                <div>
+                                    <strong>@computer.Name</strong>
+                                    <small>@computer.DnsHostName</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            @(computer.OperatingSystem ?? "Не указана")
+                            @if (!string.IsNullOrWhiteSpace(computer.OperatingSystemVersion))
+                            {
+                                <small class="table-subtitle">
+                                    @computer.OperatingSystemVersion
+                                </small>
+                            }
+                        </td>
+
+                        <td>
+                            @(computer.OrganizationalUnit ?? "—")
+                        </td>
+
+                        <td>
+                            @(computer.LastLogon?.ToString("dd.MM.yyyy HH:mm") ?? "Нет данных")
+                        </td>
+
+                        <td>
+                            @if (computer.NetworkStatus ==
+                                DC.Models.ComputerNetworkStatus.Online)
+                            {
+                                <span class="status-label online">
+                                    <i class="bi bi-circle-fill"></i>
+                                    В сети
+                                </span>
+                                <small class="table-subtitle">
+                                    @computer.ResponseTimeMs мс
+                                </small>
+                            }
+                            else if (computer.NetworkStatus ==
+                                DC.Models.ComputerNetworkStatus.NoResponse)
+                            {
+                                <span class="status-label offline">
+                                    <i class="bi bi-circle-fill"></i>
+                                    Нет ответа
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-label unknown">
+                                    Не проверен
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (computer.Enabled)
+                            {
+                                <span class="status-label online">Активна</span>
+                            }
+                            else
+                            {
+                                <span class="status-label offline">Отключена</span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@computer.SamAccountName"
+                               class="table-action"
+                               title="Подробнее">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-pc-display"></i>
+            <h3>Компьютеры не найдены</h3>
+            <p>Проверь подключение к домену и права доступа к Active Directory.</p>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('computerSearch').addEventListener('input', function () {
+            const query = this.value.toLowerCase();
+
+            document.querySelectorAll('#computersTable tbody tr').forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(query)
+                    ? ''
+                    : 'none';
+            });
+        });
+    </script>
+}

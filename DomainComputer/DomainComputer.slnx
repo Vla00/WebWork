@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DomainComputer.Core/DomainComputer.Core.csproj" />
+  <Project Path="DomainComputer.Infrastructure/DomainComputer.Infrastructure.csproj" />
+  <Project Path="DomainComputer.Web/DomainComputer.Web.csproj" />
+</Solution>

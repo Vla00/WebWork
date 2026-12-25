@@ -1,0 +1,136 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] — TNAdmin</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon small">
+                    <i class="bi bi-diagram-3-fill"></i>
+                </div>
+                <div>
+                    <strong>TNAdmin</strong>
+                    <span>Administration</span>
+                </div>
+            </div>
+
+            <div class="sidebar-caption">ОСНОВНОЕ</div>
+
+            <nav class="sidebar-menu">
+
+                <a asp-controller="Dashboard" asp-action="Index"
+                   class="menu-link @(currentController == "Dashboard" ? "active" : "")">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Обзор организации</span>
+                </a>
+
+                <a asp-controller="Computers" asp-action="Index"
+                   class="menu-link @(currentController == "Computers" ? "active" : "")">
+                    <i class="bi bi-pc-display"></i>
+                    <span>Компьютеры</span>
+                </a>
+
+                <a asp-controller="Users" asp-action="Index"
+                   class="menu-link @(currentController == "Users" ? "active" : "")">
+                    <i class="bi bi-people"></i>
+                    <span>Пользователи</span>
+                </a>
+
+                <a asp-controller="PowerHistory"
+                   asp-action="Index"
+                   class="nav-link">
+                    <i class="bi bi-clock-history"></i>
+                    История включений
+                </a>
+
+                <div class="sidebar-caption">АДМИНИСТРИРОВАНИЕ</div>
+
+                <a asp-controller="Policies" asp-action="Index"
+                   class="menu-link @(currentController == "Policies" ? "active" : "")">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Групповые политики</span>
+                </a>
+
+                <a asp-controller="Events" asp-action="Index"
+                   class="menu-link @(currentController == "Events" ? "active" : "")">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Журнал событий</span>
+                </a>
+
+                <a asp-controller="Diagnostics" asp-action="Index"
+                   class="menu-link @(currentController == "Diagnostics" ? "active" : "")">
+                    <i class="bi bi-activity"></i>
+                    <span>Диагностика</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div class="user-info">
+                        <strong>@User.Identity?.Name</strong>
+                        <span>@User.FindFirst("Domain")?.Value</span>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="logout-button" title="Выйти">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <span class="topbar-label">ДОМЕННАЯ ИНФРАСТРУКТУРА</span>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="connection-indicator"></span>
+                    <span>Сессия активна</span>
+                </div>
+            </header>
+
+            <div class="page-content">
+                @RenderBody()
+            </div>
+
+            <footer class="app-footer">
+                TNAdmin · Система администрирования
+            </footer>
+
+        </main>
+
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "DomainComputer.Infrastructure/1.0.0": {
+        "runtime": {
+          "DomainComputer.Infrastructure.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "DomainComputer.Infrastructure/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
