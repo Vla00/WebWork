@@ -1,0 +1,312 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* ================================
+   Основной каркас приложения
+================================ */
+
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    background: #f5f6f8;
+    color: #252a34;
+    font-size: 14px;
+}
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ================================
+   Боковое меню
+================================ */
+
+.app-sidebar {
+    width: 260px;
+    min-width: 260px;
+    min-height: 100vh;
+    flex-direction: column;
+    background: #202b3c;
+    color: #d6deea;
+    padding: 0 14px;
+    box-shadow: 3px 0 12px rgba(20, 30, 45, 0.08);
+    z-index: 1000;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 78px;
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(255,255,255,.09);
+    margin-bottom: 25px;
+}
+
+.sidebar-brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #3d73b9;
+    color: white;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.sidebar-brand-title {
+    color: white;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: .2px;
+}
+
+.sidebar-brand-subtitle {
+    color: #91a0b5;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.sidebar-caption {
+    color: #8190a6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 0 12px;
+    margin-bottom: 10px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #c8d2e0;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background .15s ease, color .15s ease;
+}
+
+    .sidebar-link:hover {
+        background: rgba(255,255,255,.07);
+        color: white;
+    }
+
+    .sidebar-link.active {
+        background: #344b68;
+        color: white;
+    }
+
+.sidebar-link-icon {
+    display: flex;
+    justify-content: center;
+    width: 27px;
+    margin-right: 10px;
+    font-size: 17px;
+}
+
+.sidebar-link-text {
+    flex: 1;
+}
+
+.sidebar-chevron {
+    color: #8e9db1;
+    font-size: 18px;
+    transition: transform .2s ease;
+}
+
+.sidebar-link[aria-expanded="true"] .sidebar-chevron {
+    transform: rotate(180deg);
+}
+
+.sidebar-submenu {
+    padding: 5px 0 8px 39px;
+}
+
+.sidebar-sublink {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 37px;
+    padding: 0 10px;
+    border-radius: 7px;
+    color: #aebdd0;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background .15s ease, color .15s ease;
+}
+
+    .sidebar-sublink:hover {
+        background: rgba(255,255,255,.07);
+        color: white;
+    }
+
+    .sidebar-sublink.active {
+        background: rgba(76, 137, 207, .2);
+        color: #8fc3ff;
+        font-weight: 600;
+    }
+
+.sidebar-sublink-icon {
+    color: #74869e;
+    font-size: 17px;
+}
+
+.sidebar-placeholder {
+    color: #7f8ea3;
+    font-size: 12px;
+    padding: 8px 10px;
+}
+
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: auto;
+    padding: 18px 10px;
+    border-top: 1px solid rgba(255,255,255,.09);
+    color: #91a0b5;
+    font-size: 11px;
+}
+
+.sidebar-footer-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #45c58a;
+    box-shadow: 0 0 7px rgba(69,197,138,.5);
+}
+
+/* ================================
+   Рабочая область
+================================ */
+
+.app-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.app-topbar {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    padding: 0 28px;
+    background: #fff;
+    border-bottom: 1px solid #e8ebef;
+}
+
+.topbar-title {
+    font-size: 17px;
+    font-weight: 650;
+    color: #303947;
+}
+
+.topbar-right {
+    margin-left: auto;
+}
+
+.topbar-system-name {
+    color: #9aa3af;
+    font-size: 12px;
+}
+
+.app-content {
+    flex: 1;
+    padding: 26px 28px;
+}
+
+.app-footer {
+    padding: 14px 28px;
+    border-top: 1px solid #e8ebef;
+    background: #fff;
+    color: #9aa3af;
+    font-size: 11px;
+}
+
+.sidebar-mobile-toggle {
+    border: 0;
+    background: transparent;
+    color: #303947;
+    font-size: 23px;
+    margin-right: 15px;
+}
+
+/* ================================
+   Адаптация для мобильных устройств
+================================ */
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 270px;
+        min-width: 270px;
+        height: 100vh;
+        overflow-y: auto;
+        box-shadow: 5px 0 20px rgba(0,0,0,.2);
+    }
+
+        .app-sidebar.collapse:not(.show) {
+            display: none;
+        }
+
+    .app-content {
+        padding: 18px 15px;
+    }
+
+    .app-topbar {
+        padding: 0 16px;
+    }
+}

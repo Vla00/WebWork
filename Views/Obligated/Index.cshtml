@@ -1,0 +1,233 @@
+﻿@model Deduction.Web.Models.ObligatedListViewModel
+
+@{
+    ViewData["Title"] = "Обязанные";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-1">Обязанные</h4>
+            <div class="text-muted small">
+                Исполнительные документы направления «Обязанные»
+            </div>
+        </div>
+
+        <a asp-controller="People" asp-action="Index"
+           class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Добавить документ
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @success
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <form asp-action="Index" method="get">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="showClosed"
+                               name="showClosed"
+                               value="true"
+                               checked="@Model.ShowClosed"
+                               onchange="this.form.submit()" />
+
+                        <label class="form-check-label" for="showClosed">
+                            Показать закрытые документы
+                        </label>
+                    </div>
+
+                    <div class="text-muted small">
+                        Найдено документов: <strong>@Model.Documents.Count</strong>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            @if (!Model.Documents.Any())
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-folder2-open fs-2 d-block mb-2"></i>
+
+                    @if (Model.ShowClosed)
+                    {
+                        <div>Документы не найдены.</div>
+                    }
+                    else
+                    {
+                        <div>Действующих документов пока нет.</div>
+                        <div class="small mt-1">
+                            Возможно, все документы закрыты.
+                        </div>
+                    }
+
+                    <a asp-controller="People" asp-action="Index"
+                       class="btn btn-outline-primary btn-sm mt-3">
+                        Выбрать человека
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ФИО должника</th>
+                                <th>Населённый пункт</th>
+                                <th>№ исполнительного документа</th>
+                                <th>Наименование взыскателя</th>
+                                <th>№ удержания</th>
+                                <th>Последние платежи</th>
+                                <th class="text-end">Процент</th>
+
+                                @if (Model.ShowClosed)
+                                {
+                                    <th>Статус</th>
+                                    <th>Дата закрытия</th>
+                                }
+
+                                <th class="text-end">Действия</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var document in Model.Documents)
+                            {
+                                <tr class="@(document.IsClosed ? "table-secondary" : "")">
+                                    <td class="fw-semibold">
+                                        @document.PersonName
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(document.Settlement))
+                                        {
+                                            @document.Settlement
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(document.ExecutiveDocumentNumber))
+                                        {
+                                            @document.ExecutiveDocumentNumber
+
+                                            @if (document.ExecutiveDocumentDate.HasValue)
+                                            {
+                                                <div class="text-muted small">
+                                                    от @document.ExecutiveDocumentDate.Value.ToString("dd.MM.yyyy")
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(document.ClaimantName))
+                                        {
+                                            @document.ClaimantName
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(document.RetentionNumber)
+                                            ? "—"
+                                            : document.RetentionNumber)
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(document.LastPaymentOrderNumber))
+                                        {
+                                            <div class="fw-semibold">
+                                                @document.LastPaymentOrderNumber
+                                            </div>
+
+                                            @if (document.LastPaymentTransferDate.HasValue)
+                                            {
+                                                <div class="text-muted small">
+                                                    от @document.LastPaymentTransferDate.Value.ToString("dd.MM.yyyy")
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end">
+                                        @if (document.CurrentPercent.HasValue)
+                                        {
+                                            <span class="fw-semibold">
+                                                @document.CurrentPercent.Value.ToString("0.##")%
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    @if (Model.ShowClosed)
+                                    {
+                                        <td>
+                                            @if (document.IsClosed)
+                                            {
+                                                <span class="badge bg-secondary">
+                                                    @(document.StatusName ?? "Закрыт")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">
+                                                    @(document.StatusName ?? "Действует")
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            @if (document.CloseDate.HasValue)
+                                            {
+                                                @document.CloseDate.Value.ToString("dd.MM.yyyy")
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
+                                    }
+                                    <td class="text-end">
+                                        <a asp-action="Details" asp-route-id="@document.DocumentId" class="btn btn-sm btn-outline-primary">
+                                            Подробнее
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

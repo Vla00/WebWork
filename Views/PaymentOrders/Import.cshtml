@@ -1,0 +1,534 @@
+﻿@model Deduction.Web.Models.PaymentOrderImportViewModel
+
+@{
+    ViewData["Title"] = "Загрузка платежных поручений";
+
+    var matchedCount = Model.Orders.Count(x =>
+        x.MatchResult?.Status == "Совпадение");
+
+    var unmatchedCount = Model.Orders.Count(x =>
+        x.MatchResult?.Status != "Совпадение");
+
+    var reviewCount = Model.Orders.Count(x =>
+        x.MatchResult?.Status == "Требует проверки");
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.SaveMessage))
+{
+    <div class="alert alert-success shadow-sm">
+        <i class="bi bi-check-circle me-2"></i>
+        @Model.SaveMessage
+    </div>
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-1">Загрузка платежных поручений</h2>
+            <div class="text-muted">Загрузка и предварительный просмотр банковского файла</div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form asp-action="Import" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="row align-items-end g-3">
+                    <div class="col-md-3">
+                        <label asp-for="TransferDate" class="form-label">
+                            Дата перечисления
+                        </label>
+                        <input asp-for="TransferDate"
+                               type="date"
+                               class="form-control"
+                               required />
+                        <span asp-validation-for="TransferDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Файл платежных поручений</label>
+                        <input type="file"
+                               name="file"
+                               class="form-control"
+                               accept=".dat"
+                               required />
+                    </div>
+
+                    <div class="col-md-auto">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload me-1"></i>
+                            Загрузить и разобрать
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Orders.Count > 0)
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Всего поручений</div>
+                        <div class="fs-3 fw-semibold">@Model.TotalCount</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Сумма распознана</div>
+                        <div class="fs-3 fw-semibold text-success">@Model.ParsedCount</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Ошибки суммы</div>
+                        <div class="fs-3 fw-semibold @(Model.ErrorsCount > 0 ? "text-danger" : "")">
+                            @Model.ErrorsCount
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Не распознано полностью</div>
+                        <div class="fs-3 fw-semibold text-warning">
+                            @Model.Orders.Count(x =>
+                                x.ParsedPurpose == null ||
+                                x.ParsedPurpose.ParsingStatus != "Распознано")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-xl-3 col-md-6">
+                        <label class="form-label">Результат сопоставления</label>
+                        <select id="matchFilter" class="form-select">
+                            <option value="">Все результаты</option>
+                            <option value="Совпадение">Совпадение</option>
+                            <option value="Человек не найден">Человек не найден</option>
+                            <option value="Документ не найден">Документ не найден</option>
+                            <option value="Требует проверки">Требует проверки</option>
+                            <option value="Не является действующим обязанным">Не является действующим обязанным</option>
+                        </select>
+                    </div>
+
+                    <div class="col-xl-2 col-md-6">
+                        <label class="form-label">Распознавание</label>
+                        <select id="parsingFilter" class="form-select">
+                            <option value="">Все</option>
+                            <option value="Распознано">Распознано</option>
+                            <option value="Частично">Частично</option>
+                            <option value="Требует проверки">Требует проверки</option>
+                        </select>
+                    </div>
+
+                    <div class="col-xl-2 col-md-6">
+                        <label class="form-label">Сумма</label>
+                        <select id="amountFilter" class="form-select">
+                            <option value="">Все</option>
+                            <option value="есть">Распознана</option>
+                            <option value="нет">Ошибка</option>
+                        </select>
+                    </div>
+
+                    <div class="col-xl-4 col-md-9">
+                        <label class="form-label">Поиск</label>
+                        <input type="text"
+                               id="searchFilter"
+                               class="form-control"
+                               placeholder="ФИО, № поручения, документ, получатель..." />
+                    </div>
+
+                    <div class="col-xl-1 col-md-3">
+                        <button type="button"
+                                id="resetFilters"
+                                class="btn btn-outline-secondary w-100"
+                                title="Сбросить фильтры">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="small text-muted">
+                        Отображается:
+                        <strong id="visibleCount">@Model.Orders.Count</strong>
+                        из
+                        <strong>@Model.Orders.Count</strong>
+                    </div>
+
+                    <div class="small text-muted">
+                        Фильтрация выполняется без повторной загрузки файла
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100 border-success">
+                    <div class="card-body">
+                        <div class="text-muted small">Успешно сопоставлено</div>
+                        <div class="fs-3 fw-semibold text-success">@matchedCount</div>
+                        <div class="small text-muted">Человек и документ найдены</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Не сопоставлено</div>
+                        <div class="fs-3 fw-semibold text-danger">@unmatchedCount</div>
+                        <div class="small text-muted">Требуется разбор результата</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Требуют проверки</div>
+                        <div class="fs-3 fw-semibold text-warning">@reviewCount</div>
+                        <div class="small text-muted">Неоднозначное сопоставление</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-semibold">Сохранение платежей</div>
+                    <div class="small text-muted">
+                        Дата перечисления:
+                        @(Model.TransferDate?.ToString("dd.MM.yyyy") ?? "Не указана")
+                    </div>
+                </div>
+
+                <form asp-action="Save"
+                      method="post"
+                      onsubmit="return confirm('Сохранить найденные платежи в базу данных?');">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="uploadToken" value="@Model.UploadToken" />
+                    <input type="hidden" name="transferDate"
+                           value="@Model.TransferDate?.ToString("yyyy-MM-dd")" />
+
+                    <button type="submit"
+                            class="btn btn-success"
+                        @(string.IsNullOrEmpty(Model.UploadToken) ? "disabled" : "")>
+                        <i class="bi bi-database-check me-1"></i>
+                        Сохранить платежи
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Результат разбора и сопоставления</strong>
+                <span class="text-muted small">@Model.Orders.Count записей</span>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+
+                    <table class="table table-hover table-striped mb-0 align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>№ поручения</th>
+                                <th class="text-end">Сумма</th>
+                                <th>Получатель</th>
+                                <th>ФИО из назначения</th>
+                                <th>Номер документа</th>
+                                <th>Дата документа</th>
+                                <th>Тип документа</th>
+                                <th>Распознавание</th>
+                                <th>Найденное лицо</th>
+                                <th>Найденный документ</th>
+                                <th>Сопоставление</th>
+                                <th style="min-width:450px">Назначение платежа</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var order in Model.Orders)
+                            {
+                                var parsed = order.ParsedPurpose;
+                                var match = order.MatchResult;
+                                var matchStatus = match?.Status ?? "";
+                                var parsingStatus = parsed?.ParsingStatus ?? "";
+                                var amountStatus = order.Amount.HasValue ? "есть" : "нет";
+
+                                var searchText = string.Join(" ",
+                                    order.PaymentOrderNumber,
+                                    order.Recipient,
+                                    parsed?.PersonName,
+                                    parsed?.DocumentNumber,
+                                    match?.PersonName,
+                                    match?.DocumentNumber,
+                                    order.Purpose);
+
+                                <tr class="payment-order-row"
+                                    data-match="@matchStatus"
+                                    data-parsing="@parsingStatus"
+                                    data-amount="@amountStatus"
+                                    data-search="@searchText">
+
+                                    <td class="fw-semibold text-nowrap">
+                                        @order.PaymentOrderNumber
+                                    </td>
+
+                                    <td class="text-end text-nowrap">
+                                        @if (order.Amount.HasValue)
+                                        {
+                                            @order.Amount.Value.ToString("N2")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Ошибка</span>
+                                        }
+                                    </td>
+
+                                    <td>@order.Recipient</td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(parsed?.PersonName))
+                                        {
+                                            <span class="fw-medium">@parsed.PersonName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Не найдено</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-nowrap">
+                                        @if (!string.IsNullOrWhiteSpace(parsed?.DocumentNumber))
+                                        {
+                                            @parsed.DocumentNumber
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Не найден</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-nowrap">
+                                        @if (parsed?.DocumentDate.HasValue == true)
+                                        {
+                                            @parsed.DocumentDate.Value.ToString("dd.MM.yyyy")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Не найдена</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(parsed?.DocumentTypeText ?? "Не определён")
+                                    </td>
+
+                                    <td>
+                                        @if (parsed?.ParsingStatus == "Распознано")
+                                        {
+                                            <span class="badge bg-success">Распознано</span>
+                                        }
+                                        else if (parsed?.ParsingStatus == "Частично")
+                                        {
+                                            <span class="badge bg-warning text-dark">Частично</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Проверить</span>
+                                        }
+
+                                        @if (parsed?.ParsingWarnings.Count > 0)
+                                        {
+                                            <div class="small text-muted mt-1">
+                                                @foreach (var warning in parsed.ParsingWarnings)
+                                                {
+                                                    <div>@warning</div>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (match?.PersonId.HasValue == true)
+                                        {
+                                            <div class="fw-medium">@match.PersonName</div>
+                                            <div class="small text-muted">ID: @match.PersonId</div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Не найдено</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (match?.DocumentId.HasValue == true)
+                                        {
+                                            <div class="fw-medium">
+                                                @match.DocumentNumber
+                                            </div>
+                                            <div class="small text-muted">
+                                                @if (match.DocumentDate.HasValue)
+                                                {
+                                                    @match.DocumentDate.Value.ToString("dd.MM.yyyy")
+                                                }
+                                                else
+                                                {
+                                                    <span>Дата отсутствует</span>
+                                                }
+                                                · ID: @match.DocumentId
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Не найден</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (match?.Status == "Совпадение")
+                                        {
+                                            <span class="badge bg-success">Совпадение</span>
+                                        }
+                                        else if (match?.Status == "Требует проверки")
+                                        {
+                                            <span class="badge bg-warning text-dark">Проверить</span>
+                                        }
+                                        else if (match != null)
+                                        {
+                                            <span class="badge bg-danger">@match.Status</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Нет данных</span>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(match?.Message))
+                                        {
+                                            <div class="small text-muted mt-1">
+                                                @match.Message
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <div style="white-space:normal; min-width:450px;">
+                                            @order.Purpose
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const matchFilter = document.getElementById('matchFilter');
+        const parsingFilter = document.getElementById('parsingFilter');
+        const amountFilter = document.getElementById('amountFilter');
+        const searchFilter = document.getElementById('searchFilter');
+        const resetButton = document.getElementById('resetFilters');
+
+        const rows = document.querySelectorAll('.payment-order-row');
+        const visibleCount = document.getElementById('visibleCount');
+
+        function applyFilters() {
+
+            const matchValue = matchFilter.value;
+            const parsingValue = parsingFilter.value;
+            const amountValue = amountFilter.value;
+            const searchValue = searchFilter.value
+                .trim()
+                .toLocaleLowerCase('ru-RU');
+
+            let visible = 0;
+
+            rows.forEach(row => {
+
+                const match = row.dataset.match;
+                const parsing = row.dataset.parsing;
+                const amount = row.dataset.amount;
+                const search = (row.dataset.search || '')
+                    .toLocaleLowerCase('ru-RU');
+
+                const matchOk =
+                    !matchValue || match === matchValue;
+
+                const parsingOk =
+                    !parsingValue || parsing === parsingValue;
+
+                const amountOk =
+                    !amountValue || amount === amountValue;
+
+                const searchOk =
+                    !searchValue || search.includes(searchValue);
+
+                const show =
+                    matchOk && parsingOk && amountOk && searchOk;
+
+                row.style.display = show ? '' : 'none';
+
+                if (show) {
+                    visible++;
+                }
+            });
+
+            visibleCount.textContent = visible;
+        }
+
+        matchFilter.addEventListener('change', applyFilters);
+        parsingFilter.addEventListener('change', applyFilters);
+        amountFilter.addEventListener('change', applyFilters);
+        searchFilter.addEventListener('input', applyFilters);
+
+        resetButton.addEventListener('click', function () {
+            matchFilter.value = '';
+            parsingFilter.value = '';
+            amountFilter.value = '';
+            searchFilter.value = '';
+
+            applyFilters();
+        });
+
+    });
+</script>

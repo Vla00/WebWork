@@ -1,0 +1,91 @@
+﻿@model List<Deduction.Web.Models.ObligatedPersonViewModel>
+
+@{
+    ViewData["Title"] = "Обязанные";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1">Обязанные</h3>
+            <div class="text-muted small">
+                Всего лиц: @Model.Count
+            </div>
+        </div>
+    </div>
+
+    <form method="get" asp-action="Index" class="mb-3">
+        <div class="input-group">
+            <input type="text"
+                   name="search"
+                   value="@ViewBag.Search"
+                   class="form-control"
+                   placeholder="Поиск по ФИО, ЛИК или адресу..." />
+
+            <button type="submit" class="btn btn-primary">
+                Найти
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(ViewBag.Search as string))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Сбросить
+                </a>
+            }
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Дата рождения</th>
+                        <th>ЛИК</th>
+                        <th>Адрес</th>
+                        <th class="text-center">Документы</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Записи не найдены
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var person in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@person.FullName</strong>
+
+                                    @if (person.DateDeath.HasValue)
+                                    {
+                                        <div class="small text-danger">
+                                            Умер(ла)
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @person.DateBirth.ToString("dd.MM.yyyy")
+                                </td>
+                                <td>@person.LIK</td>
+                                <td>@person.Address</td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary">
+                                        @person.DocumentsCount
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

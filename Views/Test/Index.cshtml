@@ -1,0 +1,12 @@
+﻿@model List<MyPrograms.Data.Entities.Large.Family>
+
+<h1>Тест базы данных</h1>
+
+<p>Найдено записей: @Model.Count</p>
+
+@foreach (var family in Model)
+{
+    <div>
+        KeyFamily: @family.KeyFamily
+    </div>
+}

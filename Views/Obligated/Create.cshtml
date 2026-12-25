@@ -1,0 +1,329 @@
+﻿@model Deduction.Web.Models.ObligatedDocumentCreateViewModel
+
+@{
+    ViewData["Title"] = "Регистрация документа";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-1">Регистрация документа</h4>
+            <div class="text-muted small">Направление: Обязанные</div>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Назад
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Человек и исполнительный документ</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Человек</label>
+                        <div class="form-control bg-light">
+                            @ViewBag.PersonName
+                        </div>
+                        <input type="hidden" asp-for="PersonId" />
+                        <span asp-validation-for="PersonId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DocumentTypeId" class="form-label"></label>
+                        <select asp-for="DocumentTypeId" asp-items="Model.DocumentTypes" class="form-select">
+                            <option value="">Выберите тип документа</option>
+                        </select>
+                        <span asp-validation-for="DocumentTypeId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ExecutiveDocumentNumber" class="form-label"></label>
+                        <input asp-for="ExecutiveDocumentNumber" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ExecutiveDocumentDate" class="form-label"></label>
+                        <input asp-for="ExecutiveDocumentDate" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CoverLetterNumber" class="form-label"></label>
+                        <input asp-for="CoverLetterNumber" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CoverLetterDate" class="form-label"></label>
+                        <input asp-for="CoverLetterDate" type="date" class="form-control" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Участники и регистрация</div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-12">
+                        <label class="form-label">Получатель средств</label>
+
+                        <div class="d-flex flex-wrap gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="RecipientType"
+                                       value="Organization"
+                                       id="recipientOrganization" />
+                                <label class="form-check-label" for="recipientOrganization">
+                                    Организация
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="RecipientType"
+                                       value="Person"
+                                       id="recipientPerson" />
+                                <label class="form-check-label" for="recipientPerson">
+                                    Физическое лицо
+                                </label>
+                            </div>
+                        </div>
+
+                        <span asp-validation-for="RecipientType" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6" id="organizationRecipientBlock">
+                        <label asp-for="ClaimantId" class="form-label"></label>
+                        <select asp-for="ClaimantId"
+                                asp-items="Model.Claimants"
+                                class="form-select">
+                            <option value="">Выберите организацию</option>
+                        </select>
+                        <span asp-validation-for="ClaimantId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6" id="personRecipientBlock">
+                        <label class="form-label">Физическое лицо-получатель</label>
+
+                        <input type="text"
+                               id="recipientSearch"
+                               class="form-control"
+                               placeholder="Введите фамилию, имя или ЛИК..."
+                               autocomplete="off" />
+
+                        <input type="hidden" asp-for="RecipientPersonId" />
+
+                        <div id="recipientSearchResults"
+                             class="list-group mt-1"
+                             style="position:relative; z-index:10;">
+                        </div>
+
+                        <div id="selectedRecipient"
+                             class="small text-success mt-2">
+                            @ViewBag.RecipientPersonName
+                        </div>
+
+                        <span asp-validation-for="RecipientPersonId"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SpecialistId" class="form-label"></label>
+                        <select asp-for="SpecialistId"
+                                asp-items="Model.Specialists"
+                                class="form-select">
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="StatusId" class="form-label"></label>
+                        <select asp-for="StatusId"
+                                asp-items="Model.Statuses"
+                                class="form-select">
+                            <option value="">Выберите статус</option>
+                        </select>
+                        <span asp-validation-for="StatusId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="RegistrationDate" class="form-label"></label>
+                        <input asp-for="RegistrationDate" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Параметры удержания</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="RetentionNumber" class="form-label"></label>
+                        <input asp-for="RetentionNumber" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="CurrentPercent" class="form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="CurrentPercent"
+                                   class="form-control"
+                                   type="number"
+                                   min="0"
+                                   max="100"
+                                   step="0.01" />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <span asp-validation-for="CurrentPercent" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="TotalDebtAmount" class="form-label"></label>
+                        <input asp-for="TotalDebtAmount"
+                               class="form-control"
+                               type="number"
+                               min="0"
+                               step="0.01" />
+                        <span asp-validation-for="TotalDebtAmount" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ConditionStartDate" class="form-label"></label>
+                        <input asp-for="ConditionStartDate" type="date" class="form-control" />
+                        <span asp-validation-for="ConditionStartDate" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Период обязанности</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="ObligationStartDate" class="form-label"></label>
+                        <input asp-for="ObligationStartDate" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ObligationEndDate" class="form-label"></label>
+                        <input asp-for="ObligationEndDate" type="date" class="form-control" />
+                        <span asp-validation-for="ObligationEndDate" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mb-4">
+            <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i>Зарегистрировать документ
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const organizationRadio = document.getElementById("recipientOrganization");
+            const personRadio = document.getElementById("recipientPerson");
+
+            const organizationBlock = document.getElementById("organizationRecipientBlock");
+            const personBlock = document.getElementById("personRecipientBlock");
+
+            const claimantSelect = document.getElementById("ClaimantId");
+            const recipientPersonId = document.getElementById("RecipientPersonId");
+            const recipientSearch = document.getElementById("recipientSearch");
+            const searchResults = document.getElementById("recipientSearchResults");
+            const selectedRecipient = document.getElementById("selectedRecipient");
+
+            function updateRecipientType() {
+                const isOrganization = organizationRadio.checked;
+
+                organizationBlock.classList.toggle("d-none", !isOrganization);
+                personBlock.classList.toggle("d-none", isOrganization);
+
+                if (isOrganization) {
+                    recipientPersonId.value = "";
+                    recipientSearch.value = "";
+                    selectedRecipient.textContent = "";
+                    searchResults.innerHTML = "";
+                } else {
+                    claimantSelect.value = "";
+                }
+            }
+
+            organizationRadio.addEventListener("change", updateRecipientType);
+            personRadio.addEventListener("change", updateRecipientType);
+
+            updateRecipientType();
+
+            let searchTimeout;
+
+            recipientSearch.addEventListener("input", function () {
+                clearTimeout(searchTimeout);
+
+                const term = recipientSearch.value.trim();
+                recipientPersonId.value = "";
+                selectedRecipient.textContent = "";
+
+                if (term.length < 2) {
+                    searchResults.innerHTML = "";
+                    return;
+                }
+
+                searchTimeout = setTimeout(async function () {
+                    try {
+                        const url = '@Url.Action("SearchRecipientPeople", "Obligated")'
+                            + '?term=' + encodeURIComponent(term);
+
+                        const response = await fetch(url);
+                        if (!response.ok) return;
+
+                        const people = await response.json();
+                        searchResults.innerHTML = "";
+
+                        if (people.length === 0) {
+                            searchResults.innerHTML =
+                                '<div class="list-group-item text-muted small">Ничего не найдено</div>';
+                            return;
+                        }
+
+                        people.forEach(function (person) {
+                            const item = document.createElement("button");
+                            item.type = "button";
+                            item.className = "list-group-item list-group-item-action";
+                            item.textContent = person.name;
+
+                            item.addEventListener("click", function () {
+                                recipientPersonId.value = person.id;
+                                recipientSearch.value = person.name;
+                                selectedRecipient.textContent =
+                                    "Выбран получатель: " + person.name;
+                                searchResults.innerHTML = "";
+                            });
+
+                            searchResults.appendChild(item);
+                        });
+                    } catch (error) {
+                        console.error("Ошибка поиска получателя:", error);
+                    }
+                }, 300);
+            });
+        });
+    </script>
+}

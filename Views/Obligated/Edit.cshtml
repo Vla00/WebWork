@@ -1,0 +1,211 @@
+﻿@model Deduction.Web.Models.ObligatedDocumentEditViewModel
+
+@{
+    ViewData["Title"] = "Редактирование документа";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Редактирование документа №@Model.DocumentId</h2>
+            <div class="text-muted">
+                @Model.PersonName
+            </div>
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.DocumentId"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Назад
+        </a>
+    </div>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="DocumentId" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger"></div>
+
+        @* Исполнительный документ *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Исполнительный документ
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label asp-for="DocumentTypeId" class="form-label"></label>
+                        <select asp-for="DocumentTypeId"
+                                asp-items="Model.DocumentTypes"
+                                class="form-select">
+                            <option value="">Выберите тип документа</option>
+                        </select>
+                        <span asp-validation-for="DocumentTypeId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ExecutiveDocumentNumber"
+                               class="form-label"></label>
+                        <input asp-for="ExecutiveDocumentNumber"
+                               class="form-control" />
+                        <span asp-validation-for="ExecutiveDocumentNumber"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ExecutiveDocumentDate"
+                               class="form-label"></label>
+                        <input asp-for="ExecutiveDocumentDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="ExecutiveDocumentDate"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        @* Сопроводительное письмо *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Сопроводительное письмо
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="CoverLetterNumber"
+                               class="form-label"></label>
+                        <input asp-for="CoverLetterNumber"
+                               class="form-control" />
+                        <span asp-validation-for="CoverLetterNumber"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CoverLetterDate"
+                               class="form-label"></label>
+                        <input asp-for="CoverLetterDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="CoverLetterDate"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        @* Регистрация и специалист *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Регистрация и ответственный
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="RegistrationDate"
+                               class="form-label"></label>
+                        <input asp-for="RegistrationDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="RegistrationDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SpecialistId"
+                               class="form-label"></label>
+                        <select asp-for="SpecialistId"
+                                asp-items="Model.Specialists"
+                                class="form-select">
+                            <option value="">Не назначен</option>
+                        </select>
+                        <span asp-validation-for="SpecialistId"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        @* Период обязанности *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Период обязанности
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="ObligationStartDate"
+                               class="form-label"></label>
+                        <input asp-for="ObligationStartDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="ObligationStartDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ObligationEndDate"
+                               class="form-label"></label>
+                        <input asp-for="ObligationEndDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="ObligationEndDate"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        @* Примечание *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Примечание
+            </div>
+
+            <div class="card-body">
+                <textarea asp-for="Notes"
+                          class="form-control"
+                          rows="4"></textarea>
+                <span asp-validation-for="Notes"
+                      class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mb-4">
+            <a asp-action="Details"
+               asp-route-id="@Model.DocumentId"
+               class="btn btn-outline-secondary">
+                Отмена
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i>
+                Сохранить изменения
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

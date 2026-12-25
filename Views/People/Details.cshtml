@@ -1,0 +1,107 @@
+﻿@model MyPrograms.Data.Entities.Deduction.Person
+
+@{
+    ViewData["Title"] = "Карточка лица";
+
+    var address = Model.Address;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                @Model.LastName @Model.FirstName @Model.MiddleName
+            </h2>
+            <div class="text-muted">Карточка лица</div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            К списку
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">
+                    Основная информация
+                </div>
+
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Фамилия</dt>
+                        <dd class="col-sm-7">@Model.LastName</dd>
+
+                        <dt class="col-sm-5">Имя</dt>
+                        <dd class="col-sm-7">@Model.FirstName</dd>
+
+                        <dt class="col-sm-5">Отчество</dt>
+                        <dd class="col-sm-7">@(Model.MiddleName ?? "—")</dd>
+
+                        <dt class="col-sm-5">Дата рождения</dt>
+                        <dd class="col-sm-7">@Model.DateBirth.ToString("dd.MM.yyyy")</dd>
+
+                        <dt class="col-sm-5">ЛИК</dt>
+                        <dd class="col-sm-7">@(Model.LIK ?? "—")</dd>
+
+                        <dt class="col-sm-5">Дата назначения пенсии</dt>
+                        <dd class="col-sm-7">
+                            @(Model.DatePension?.ToString("dd.MM.yyyy") ?? "—")
+                        </dd>
+
+                        <dt class="col-sm-5">Дата смерти</dt>
+                        <dd class="col-sm-7">
+                            @(Model.DateDeath?.ToString("dd.MM.yyyy") ?? "—")
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">
+                    Адрес регистрации
+                </div>
+
+                <div class="card-body">
+                    @if (address != null)
+                    {
+                        <dl class="row mb-0">
+                            <dt class="col-sm-5">Населённый пункт</dt>
+                            <dd class="col-sm-7">
+                                @address.Country.country
+                            </dd>
+
+                            <dt class="col-sm-5">Улица</dt>
+                            <dd class="col-sm-7">
+                                @(address.Street ?? "—")
+                            </dd>
+
+                            <dt class="col-sm-5">Дом</dt>
+                            <dd class="col-sm-7">
+                                @(address.House ?? "—")
+                            </dd>
+
+                            <dt class="col-sm-5">Корпус / строение</dt>
+                            <dd class="col-sm-7">
+                                @(address.Building ?? "—")
+                            </dd>
+
+                            <dt class="col-sm-5">Квартира</dt>
+                            <dd class="col-sm-7">
+                                @(address.Apartment ?? "—")
+                            </dd>
+                        </dl>
+                    }
+                    else
+                    {
+                        <div class="text-muted">
+                            Адрес не указан.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

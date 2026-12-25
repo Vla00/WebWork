@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../Alone.Web/Alone.Web.csproj" Id="beee1d47-3085-40c0-a462-d8fa7f904e8b" />
+  <Project Path="../MyPrograms.Data/MyPrograms.Data.csproj" Id="3ad41ed9-3368-40ed-938a-b70ab942e805" />
+  <Project Path="Deduction.Web.csproj" />
+</Solution>

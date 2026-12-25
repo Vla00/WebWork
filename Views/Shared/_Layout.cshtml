@@ -1,0 +1,182 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var isPeopleSection = currentController == "People";
+    var isAlimonySection = currentController == "Alimony";
+    var isObligatedSection = currentController == "Obligated";
+    var isDeductionsSection = currentController == "Deductions";
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Deduction</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Deduction.styles.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <!-- Боковое меню -->
+        <aside class="app-sidebar collapse d-lg-flex" id="appSidebar">
+
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">
+                    <i class="bi bi-bank"></i>
+                </div>
+                <div>
+                    <div class="sidebar-brand-title">Deduction</div>
+                    <div class="sidebar-brand-subtitle">Система учёта</div>
+                </div>
+            </div>
+
+            <div class="sidebar-caption">ОСНОВНЫЕ РАЗДЕЛЫ</div>
+
+            <nav class="sidebar-nav">
+
+                <!-- Алименты -->
+                <button class="sidebar-link @(isAlimonySection ? "active" : "")"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#alimonyMenu"
+                        aria-expanded="@isAlimonySection.ToString().ToLower()">
+
+                    <span class="sidebar-link-icon">⚖</span>
+                    <span class="sidebar-link-text">Алименты</span>
+                    <span class="sidebar-chevron">⌄</span>
+                </button>
+
+                <div class="collapse @(isAlimonySection ? "show" : "")"
+                     id="alimonyMenu">
+                    <div class="sidebar-submenu">
+                        <div class="sidebar-placeholder">
+                            Раздел будет добавлен
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Обязанные -->
+                <button class="sidebar-link @(isObligatedSection ? "active" : "")"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#obligatedMenu"
+                        aria-expanded="@isObligatedSection.ToString().ToLower()">
+
+                    <span class="sidebar-link-icon">👤</span>
+                    <span class="sidebar-link-text">Обязанные</span>
+                    <span class="sidebar-chevron">⌄</span>
+                </button>
+
+                <div class="collapse @(isObligatedSection ? "show" : "")"
+                     id="obligatedMenu">
+                    <div class="sidebar-submenu">
+                        <a asp-controller="Obligated"
+                           asp-action="Index"
+                           class="sidebar-submenu-link @(isObligatedSection ? "active" : "")">
+                            Список лиц
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Удержания -->
+                <button class="sidebar-link @(isDeductionsSection ? "active" : "")"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#deductionsMenu"
+                        aria-expanded="@isDeductionsSection.ToString().ToLower()">
+
+                    <span class="sidebar-link-icon">💰</span>
+                    <span class="sidebar-link-text">Удержания</span>
+                    <span class="sidebar-chevron">⌄</span>
+                </button>
+
+                <div class="collapse @(isDeductionsSection ? "show" : "")"
+                     id="deductionsMenu">
+                    <div class="sidebar-submenu">
+                        <div class="sidebar-placeholder">
+                            Раздел будет добавлен
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Справочники -->
+                <button class="sidebar-link @(isPeopleSection ? "active" : "")"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#directoriesMenu"
+                        aria-expanded="@isPeopleSection.ToString().ToLower()">
+
+                    <span class="sidebar-link-icon">📚</span>
+                    <span class="sidebar-link-text">Справочники</span>
+                    <span class="sidebar-chevron">⌄</span>
+                </button>
+
+                <div class="collapse @(isPeopleSection ? "show" : "")" id="directoriesMenu">
+                    <div class="sidebar-submenu">
+                        <a asp-controller="People"
+                           asp-action="Index"
+                           class="sidebar-link @(currentController == "People" && currentAction != "Import" ? "active" : "")">
+                            <span>Лица</span>
+                        </a>
+                        <a asp-controller="People" asp-action="Import" class="sidebar-sublink @(isPeopleSection && currentAction == "Import" ? "active" : "")">
+                            <span class="sidebar-sublink-icon">↳</span>
+                            Импорт лиц
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="sidebar-footer-dot"></span>
+                Система готова к работе
+            </div>
+        </aside>
+
+        <!-- Основная область -->
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="sidebar-mobile-toggle d-lg-none"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#appSidebar"
+                        aria-controls="appSidebar"
+                        aria-label="Открыть меню">
+                    ☰
+                </button>
+
+                <div class="topbar-title">
+                    @ViewData["Title"]
+                </div>
+
+                <div class="topbar-right">
+                    <span class="topbar-system-name">Deduction</span>
+                </div>
+            </header>
+
+            <main class="app-content">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                Deduction © 2026
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

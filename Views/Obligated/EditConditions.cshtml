@@ -1,0 +1,319 @@
+﻿@model Deduction.Web.Models.ObligatedConditionEditViewModel
+
+@{
+    ViewData["Title"] = "Изменение условий удержания";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Изменение условий удержания</h2>
+            <div class="text-muted">
+                Документ №@Model.DocumentId — @Model.PersonName
+            </div>
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.DocumentId"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Назад
+        </a>
+    </div>
+
+    @if (Model.CurrentConditionStartDate.HasValue)
+    {
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="text-muted small mb-2">
+                    Действующие условия
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="text-muted small">Получатель</div>
+                        <div class="fw-semibold">
+                            @(Model.CurrentRecipientName ?? "—")
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="text-muted small">Процент</div>
+                        <div class="fw-semibold">
+                            @(Model.CurrentPercent?.ToString("N2") ?? "—") %
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="text-muted small">Действуют с</div>
+                        <div>
+                            @Model.CurrentConditionStartDate.Value.ToString("dd.MM.yyyy")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <form asp-action="EditConditions" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="DocumentId" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger"></div>
+
+        @* Получатель *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Получатель
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Тип получателя</label>
+
+                    <div class="d-flex gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="RecipientType"
+                                   value="Organization"
+                                   id="recipientOrganization"
+                                   checked="@(Model.RecipientType == "Organization")" />
+
+                            <label class="form-check-label"
+                                   for="recipientOrganization">
+                                Организация
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="RecipientType"
+                                   value="Person"
+                                   id="recipientPerson"
+                                   checked="@(Model.RecipientType == "Person")" />
+
+                            <label class="form-check-label"
+                                   for="recipientPerson">
+                                Физическое лицо
+                            </label>
+                        </div>
+                    </div>
+
+                    <span asp-validation-for="RecipientType"
+                          class="text-danger"></span>
+                </div>
+
+                @* Организация *@
+                <div id="organizationBlock">
+                    <label asp-for="ClaimantId" class="form-label"></label>
+
+                    <select asp-for="ClaimantId"
+                            asp-items="Model.Claimants"
+                            class="form-select">
+                        <option value="">Выберите организацию</option>
+                    </select>
+
+                    <span asp-validation-for="ClaimantId"
+                          class="text-danger"></span>
+                </div>
+
+                @* Физическое лицо *@
+                <div id="personBlock" class="mt-3">
+                    <label class="form-label">
+                        Физическое лицо-получатель
+                    </label>
+
+                    <input type="text"
+                           id="recipientSearch"
+                           class="form-control"
+                           autocomplete="off"
+                           placeholder="Введите ФИО или ЛИК" />
+
+                    <input type="hidden"
+                           asp-for="RecipientPersonId"
+                           id="recipientPersonId" />
+
+                    <div id="recipientResults"
+                         class="list-group mt-1"></div>
+
+                    <div id="selectedRecipient"
+                         class="mt-2 text-success fw-semibold"></div>
+
+                    <span asp-validation-for="RecipientPersonId"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+        </div>
+
+        @* Условия удержания *@
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Условия удержания
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label asp-for="RetentionNumber"
+                               class="form-label"></label>
+                        <input asp-for="RetentionNumber"
+                               class="form-control" />
+                        <span asp-validation-for="RetentionNumber"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PercentValue"
+                               class="form-label"></label>
+                        <input asp-for="PercentValue"
+                               type="number"
+                               step="0.01"
+                               min="0"
+                               max="100"
+                               class="form-control" />
+                        <span asp-validation-for="PercentValue"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="TotalDebtAmount"
+                               class="form-label"></label>
+                        <input asp-for="TotalDebtAmount"
+                               type="number"
+                               step="0.01"
+                               min="0"
+                               class="form-control" />
+                        <span asp-validation-for="TotalDebtAmount"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="StartDate"
+                               class="form-label"></label>
+                        <input asp-for="StartDate"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="StartDate"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mb-4">
+            <a asp-action="Details"
+               asp-route-id="@Model.DocumentId"
+               class="btn btn-outline-secondary">
+                Отмена
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i>
+                Сохранить новые условия
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const organizationBlock = document.getElementById('organizationBlock');
+        const personBlock = document.getElementById('personBlock');
+        const recipientSearch = document.getElementById('recipientSearch');
+        const recipientPersonId = document.getElementById('recipientPersonId');
+        const recipientResults = document.getElementById('recipientResults');
+        const selectedRecipient = document.getElementById('selectedRecipient');
+
+        function updateRecipientType() {
+            const type = document.querySelector(
+                'input[name="RecipientType"]:checked')?.value;
+
+            organizationBlock.style.display =
+                type === 'Organization' ? '' : 'none';
+
+            personBlock.style.display =
+                type === 'Person' ? '' : 'none';
+        }
+
+
+
+        document.querySelectorAll('input[name="RecipientType"]')
+            .forEach(radio => {
+                radio.addEventListener('change', updateRecipientType);
+            });
+
+        updateRecipientType();
+
+        @if (Model.RecipientType == "Person" && Model.RecipientPersonId.HasValue)
+            {
+                <text>
+                    recipientSearch.value = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CurrentRecipientName ?? ""));
+                selectedRecipient.textContent = 'Выбран получатель: ' + recipientSearch.value;
+            </text>
+        }
+
+        recipientSearch.addEventListener('input', async function () {
+            const term = this.value.trim();
+
+            recipientResults.innerHTML = '';
+            selectedRecipient.textContent = '';
+            recipientPersonId.value = '';
+
+            if (term.length < 2)
+                return;
+
+            try {
+                const response = await fetch(
+                    '@Url.Action("SearchRecipientPeople", "Obligated")' +
+                    '?term=' + encodeURIComponent(term));
+
+                if (!response.ok)
+                    return;
+
+                const people = await response.json();
+
+                people.forEach(person => {
+                    const button = document.createElement('button');
+
+                    button.type = 'button';
+                    button.className = 'list-group-item list-group-item-action';
+                    button.textContent = person.name;
+
+                    button.addEventListener('click', function () {
+                        recipientPersonId.value = person.id;
+                        recipientSearch.value = person.name;
+                        selectedRecipient.textContent =
+                            'Выбран получатель: ' + person.name;
+
+                        recipientResults.innerHTML = '';
+                    });
+
+                    recipientResults.appendChild(button);
+                });
+
+                if (people.length === 0) {
+                    recipientResults.innerHTML =
+                        '<div class="list-group-item text-muted">' +
+                        'Ничего не найдено</div>';
+                }
+            }
+            catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
+}

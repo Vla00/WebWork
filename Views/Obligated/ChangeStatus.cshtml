@@ -1,0 +1,166 @@
+﻿@model Deduction.Web.Models.ObligatedStatusEditViewModel
+
+@{
+    ViewData["Title"] = "Изменение статуса";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Изменение статуса</h2>
+            <div class="text-muted">
+                Документ №@Model.DocumentId — @Model.PersonName
+            </div>
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.DocumentId"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Назад
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="text-muted small">Текущий статус</div>
+            <div class="fw-semibold fs-5">
+                @(Model.CurrentStatusName ?? "—")
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="ChangeStatus" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="DocumentId" />
+        <input type="hidden" asp-for="CurrentStatusId" />
+        <input type="hidden" asp-for="CurrentStatusName" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger"></div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Новый статус
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="StatusId"
+                               class="form-label"></label>
+
+                        <select asp-for="StatusId"
+                                asp-items="Model.Statuses"
+                                class="form-select">
+                        </select>
+
+                        <span asp-validation-for="StatusId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ChangeDate"
+                               class="form-label"></label>
+
+                        <input asp-for="ChangeDate"
+                               type="datetime-local"
+                               class="form-control" />
+
+                        <span asp-validation-for="ChangeDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Comment"
+                               class="form-label"></label>
+
+                        <textarea asp-for="Comment"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Причина изменения статуса или дополнительная информация"></textarea>
+
+                        <span asp-validation-for="Comment"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                Закрытие документа
+            </div>
+
+            <div class="card-body">
+
+                <div class="form-check mb-3">
+                    <input asp-for="CloseDocument"
+                           class="form-check-input"
+                           id="CloseDocument" />
+
+                    <label asp-for="CloseDocument"
+                           class="form-check-label">
+                        Закрыть документ
+                    </label>
+                </div>
+
+                <div id="closeDateBlock">
+                    <label asp-for="CloseDate"
+                           class="form-label"></label>
+
+                    <input asp-for="CloseDate"
+                           type="date"
+                           class="form-control" />
+
+                    <span asp-validation-for="CloseDate"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="text-muted small mt-2">
+                    Если флажок снят, документ будет считаться открытым.
+                </div>
+
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mb-4">
+            <a asp-action="Details"
+               asp-route-id="@Model.DocumentId"
+               class="btn btn-outline-secondary">
+                Отмена
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i>
+                Сохранить статус
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const closeCheckbox = document.getElementById('CloseDocument');
+        const closeDateBlock = document.getElementById('closeDateBlock');
+
+        function updateCloseDateVisibility() {
+            closeDateBlock.style.display =
+                closeCheckbox.checked ? '' : 'none';
+        }
+
+        closeCheckbox.addEventListener('change',
+            updateCloseDateVisibility);
+
+        updateCloseDateVisibility();
+    </script>
+}

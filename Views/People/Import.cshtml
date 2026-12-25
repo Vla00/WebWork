@@ -1,0 +1,497 @@
+﻿@model Deduction.Web.Models.PeopleImportViewModel
+
+@{
+    ViewData["Title"] = "Импорт лиц";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Импорт лиц</h2>
+            <div class="text-muted">Загрузка списка из CSV-файла</div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-controller="People" asp-action="Import" method="post" enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="row align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label">CSV-файл</label>
+                        <input type="file"
+                               name="file"
+                               class="form-control"
+                               accept=".csv"
+                               required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary">
+                            Проверить файл
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-text mt-2">
+                    Поддерживается CSV с разделителем ; и кодировкой Windows-1251.
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Rows.Count > 0)
+    {
+        <div class="mb-3">
+            <h5>Результат проверки</h5>
+            <div class="text-muted small">
+                Файл: @Model.FileName
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Всего строк</div>
+                        <div class="fs-3 fw-semibold">@Model.TotalRows</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Новые лица</div>
+                        <div class="fs-3 fw-semibold text-success">@Model.NewCount</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Уже существуют</div>
+                        <div class="fs-3 fw-semibold">@Model.ExistingCount</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Ошибки</div>
+                        <div class="fs-3 fw-semibold text-danger">@Model.ErrorCount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.NewCount > 0 && !string.IsNullOrWhiteSpace(Model.ImportToken))
+        {
+            <div class="card border-success mb-4">
+                <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <div class="fw-semibold text-success">
+                            Файл проверен. Можно выполнить импорт.
+                        </div>
+                        <div class="small text-muted">
+                            Будет добавлено новых лиц: @Model.NewCount.
+                            Существующие записи изменяться не будут.
+                        </div>
+                    </div>
+
+                    <form asp-controller="People"
+                          asp-action="ConfirmImport"
+                          method="post"
+                          onsubmit="return confirm('Подтвердить импорт новых лиц в базу данных?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="token"
+                               value="@Model.ImportToken" />
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i>
+                            Подтвердить импорт
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-body border-bottom">
+                <div class="row g-2 align-items-end">
+
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label small text-muted">Поиск</label>
+                        <input type="text"
+                               id="peopleSearch"
+                               class="form-control form-control-sm"
+                               placeholder="ФИО, ЛИК или адрес..." />
+                    </div>
+
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label small text-muted">Результат</label>
+                        <select id="peopleStatus" class="form-select form-select-sm">
+                            <option value="">Все записи</option>
+                            <option value="Новый">Новые</option>
+                            <option value="Уже существует">Уже существуют</option>
+                            <option value="Ошибка">Ошибки</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-3">
+                        <label class="form-label small text-muted">Сортировка</label>
+                        <select id="peopleSort" class="form-select form-select-sm">
+                            <option value="row">Номер строки</option>
+                            <option value="name">ФИО</option>
+                            <option value="birth">Дата рождения</option>
+                            <option value="lik">ЛИК</option>
+                            <option value="status">Результат проверки</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <button type="button"
+                                id="peopleSortDirection"
+                                class="btn btn-sm btn-outline-secondary">
+                            ↑ По возрастанию
+                        </button>
+
+                        <button type="button"
+                                id="peopleResetFilters"
+                                class="btn btn-sm btn-outline-secondary">
+                            Сбросить
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="small text-muted">
+                        Отображается:
+                        <strong id="peopleVisibleCount">0</strong>
+                        из
+                        <strong id="peopleTotalCount">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>№</th>
+                            <th>ФИО</th>
+                            <th>Дата рождения</th>
+                            <th>ЛИК</th>
+                            <th>Адрес из файла</th>
+                            <th>Результат</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="peopleTableBody">
+                        @foreach (var row in Model.Rows)
+                        {
+                            var detailsId = $"address-{row.RowNumber}";
+
+                            <tr data-row="@row.RowNumber"
+                                data-name="@($"{row.LastName} {row.FirstName} {row.MiddleName}")"
+                                data-birth="@row.DateBirth?.ToString("yyyy-MM-dd")"
+                                data-lik="@row.LIK"
+                                data-address="@row.OriginalAddress"
+                                data-status="@row.Status">
+
+                                <td>@row.RowNumber</td>
+
+                                <td>
+                                    <strong>@row.LastName @row.FirstName @row.MiddleName</strong>
+                                </td>
+
+                                <td>@(row.DateBirth?.ToString("dd.MM.yyyy") ?? "—")</td>
+
+                                <td>@(row.LIK ?? "—")</td>
+
+                                <td style="min-width: 280px; max-width: 420px;">
+                                    <span title="@row.OriginalAddress">
+                                        @row.OriginalAddress
+                                    </span>
+                                </td>
+
+                                <td style="min-width: 150px;">
+                                    @if (row.Status == "Новый")
+                                    {
+                                        <span class="badge bg-success">Новый</span>
+                                    }
+                                    else if (row.Status == "Уже существует")
+                                    {
+                                        <span class="badge bg-secondary">Существует</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Ошибка</span>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(row.Message))
+                                    {
+                                        <div class="small text-muted mt-1">
+                                            @row.Message
+                                        </div>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#@detailsId"
+                                            aria-expanded="false">
+                                        Адрес
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr class="collapse bg-light"
+                                id="@detailsId"
+                                data-details-for="@row.RowNumber">
+
+                                <td colspan="7">
+                                    <div class="p-3">
+                                        <div class="fw-semibold mb-2">
+                                            Результат разбора адреса
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-lg-3 col-md-6">
+                                                <div class="small text-muted">CountryId</div>
+                                                <div class="fw-semibold">
+                                                    @(row.CountryId?.ToString() ?? "—")
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-3 col-md-6">
+                                                <div class="small text-muted">Улица</div>
+                                                <div class="fw-semibold">
+                                                    @(row.ParsedStreet ?? "—")
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-2 col-md-4">
+                                                <div class="small text-muted">Дом</div>
+                                                <div class="fw-semibold">
+                                                    @(row.ParsedHouse ?? "—")
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-2 col-md-4">
+                                                <div class="small text-muted">Корпус / строение</div>
+                                                <div class="fw-semibold">
+                                                    @(row.ParsedBuilding ?? "—")
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-2 col-md-4">
+                                                <div class="small text-muted">Квартира</div>
+                                                <div class="fw-semibold">
+                                                    @(row.ParsedApartment ?? "—")
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(row.AddressInfo))
+                                        {
+                                            <div class="small text-muted mt-3">
+                                                @row.AddressInfo
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        <tr id="peopleNoResults" hidden>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                По заданным условиям ничего не найдено.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@if (TempData["ImportResult"] != null)
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        @TempData["ImportResult"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Закрыть">
+        </button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const searchInput = document.getElementById("peopleSearch");
+            const statusSelect = document.getElementById("peopleStatus");
+            const sortSelect = document.getElementById("peopleSort");
+            const directionButton = document.getElementById("peopleSortDirection");
+            const resetButton = document.getElementById("peopleResetFilters");
+
+            const tbody = document.getElementById("peopleTableBody");
+            const noResults = document.getElementById("peopleNoResults");
+
+            const visibleCount = document.getElementById("peopleVisibleCount");
+            const totalCount = document.getElementById("peopleTotalCount");
+
+            const rows = Array.from(
+    tbody.querySelectorAll("tr[data-row]")
+);
+
+const detailsRows = Array.from(
+    tbody.querySelectorAll("tr[data-details-for]")
+);
+
+            let descending = false;
+
+            totalCount.textContent = rows.length;
+
+            function normalize(value) {
+                return (value || "")
+                    .toLocaleLowerCase("ru-RU")
+                    .replace(/ё/g, "е")
+                    .trim();
+            }
+
+            function applyFilters() {
+                const search = normalize(searchInput.value);
+                const status = statusSelect.value;
+
+                let filteredRows = rows.filter(row => {
+
+                    const name = normalize(row.dataset.name);
+                    const lik = normalize(row.dataset.lik);
+                    const address = normalize(row.dataset.address);
+                    const rowStatus = row.dataset.status;
+
+                    const matchesSearch =
+                        !search ||
+                        name.includes(search) ||
+                        lik.includes(search) ||
+                        address.includes(search);
+
+                    const matchesStatus =
+                        !status || rowStatus === status;
+
+                    return matchesSearch && matchesStatus;
+                });
+
+                const sortField = sortSelect.value;
+
+                filteredRows.sort((a, b) => {
+
+                    let first;
+                    let second;
+
+                    switch (sortField) {
+                        case "name":
+                            first = normalize(a.dataset.name);
+                            second = normalize(b.dataset.name);
+                            break;
+
+                        case "birth":
+                            first = a.dataset.birth || "";
+                            second = b.dataset.birth || "";
+                            break;
+
+                        case "lik":
+                            first = normalize(a.dataset.lik);
+                            second = normalize(b.dataset.lik);
+                            break;
+
+                        case "status":
+                            first = normalize(a.dataset.status);
+                            second = normalize(b.dataset.status);
+                            break;
+
+                        default:
+                            first = Number(a.dataset.row);
+                            second = Number(b.dataset.row);
+                    }
+
+                    let result;
+
+                    if (typeof first === "number") {
+                        result = first - second;
+                    } else {
+                        result = first.localeCompare(second, "ru");
+                    }
+
+                    return descending ? -result : result;
+                });
+
+                // Скрываем все строки, затем показываем подходящие
+                rows.forEach(row => row.hidden = true);
+                detailsRows.forEach(row => row.hidden = true);
+
+                filteredRows.forEach(row => {
+                    row.hidden = false;
+
+                    const details = detailsRows.find(
+                        x => x.dataset.detailsFor === row.dataset.row
+                    );
+
+                    tbody.insertBefore(row, noResults);
+
+                    if (details) {
+                        tbody.insertBefore(details, noResults);
+                    }
+                });
+
+                noResults.hiddenlteredRows.forEach(row => = filteredRows.length !== 0;
+
+                visibleCount.textContent = filteredRows.length;
+            }
+
+            searchInput.addEventListener("input", applyFilters);
+            statusSelect.addEventListener("change", applyFilters);
+            sortSelect.addEventListener("change", applyFilters);
+
+            directionButton.addEventListener("click", function () {
+                descending = !descending;
+
+                directionButton.textContent = descending
+                    ? "↓ По убыванию"
+                    : "↑ По возрастанию";
+
+                applyFilters();
+            });
+
+            resetButton.addEventListener("click", function () {
+                searchInput.value = "";
+                statusSelect.value = "";
+                sortSelect.value = "row";
+                descending = false;
+
+                directionButton.textContent = "↑ По возрастанию";
+
+                applyFilters();
+            });
+
+            applyFilters();
+        });
+    </script>
+}
