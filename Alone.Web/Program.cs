@@ -14,7 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("AloneConnectio
 builder.Services.AddDbContext<AloneDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+builder.Services.AddScoped<IAloneAuthenticationService, AuthenticationService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
