@@ -3,7 +3,7 @@ using MyPrograms.Data.Database.Alone;
 
 namespace Alone.Web.Services;
 
-public sealed class AuthenticationService : IAuthenticationService
+public sealed class AuthenticationService : IAloneAuthenticationService
 {
     private readonly AloneDbContext _dbContext;
 
