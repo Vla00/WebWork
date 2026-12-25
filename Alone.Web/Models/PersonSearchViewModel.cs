@@ -17,5 +17,10 @@ public sealed class PersonSearchResult
     public int CaseNumber { get; set; }
     public string FullName { get; set; } = string.Empty;
     public DateOnly? BirthDate { get; set; }
+    public string Selsovet { get; set; } = string.Empty;
     public string Country { get; set; } = string.Empty;
+    public string? Address { get; set; }
+    public int? ApiDate { get; set; }
+    public int? SzuDate { get; set; }
+    public DateOnly? ClosureDate { get; set; }
 }
