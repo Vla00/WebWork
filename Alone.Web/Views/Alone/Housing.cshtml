@@ -1,0 +1,204 @@
+@model Alone.Web.Models.HousingViewModel
+
+@{
+    ViewData["Title"] = $"Жил. условия — личное дело № {Model.CaseNumber}";
+    var returnUrl = ViewData["ReturnUrl"]?.ToString() ?? Url.Action("Index", "Search", new { type = "ByName" });
+}
+
+<div class="workspace-card">
+    <div class="workspace-card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h1 class="h5 mb-1">Личное дело № @Model.CaseNumber</h1>
+            <div class="text-muted small">@Model.PersonName</div>
+        </div>
+        <a href="@returnUrl" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Вернуться к поиску
+        </a>
+    </div>
+
+    <div class="workspace-card-body">
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success py-2" role="alert">@successMessage</div>
+        }
+
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link" asp-action="Details" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Сведения</a>
+            </li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Члены семьи</button></li>
+            <li class="nav-item">
+                <a class="nav-link active" asp-action="Housing" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Жил. условия</a>
+            </li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Категории</button></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Обследование</button></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Помощь</button></li>
+        </ul>
+
+        @if (Model.IsEditing)
+        {
+            <form asp-action="EditHousing" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-xl-6">
+                        <section class="border rounded-3 p-3 h-100">
+                            <h2 class="h6 text-primary mb-3">Общие характеристики жилья</h2>
+                            <div class="mb-3">
+                                <label asp-for="CountRoom" class="form-label">Количество комнат</label>
+                                <input asp-for="CountRoom" type="number" min="0" max="100" class="form-control" />
+                                <span asp-validation-for="CountRoom" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="Place" class="form-label">Благоустройство / описание жилья</label>
+                                <input asp-for="Place" class="form-control" maxlength="15" />
+                                <span asp-validation-for="Place" class="text-danger small"></span>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-12 col-xl-6">
+                        <section class="border rounded-3 p-3 h-100">
+                            <h2 class="h6 text-primary mb-3">Коммунальные условия</h2>
+                            <div class="mb-3">
+                                <label asp-for="WaterId" class="form-label">Водоснабжение</label>
+                                <select asp-for="WaterId" asp-items="Model.WaterOptions" class="form-select">
+                                    <option value="">Не указано</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="StoveId" class="form-label">Газовая плита</label>
+                                <select asp-for="StoveId" asp-items="Model.StoveOptions" class="form-select">
+                                    <option value="">Не указано</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="SewerageId" class="form-label">Канализация</label>
+                                <select asp-for="SewerageId" asp-items="Model.SewerageOptions" class="form-select">
+                                    <option value="">Не указано</option>
+                                </select>
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="HeatingId" class="form-label">Отопление</label>
+                                <select asp-for="HeatingId" asp-items="Model.HeatingOptions" class="form-select">
+                                    <option value="">Не указано</option>
+                                </select>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-12 col-xl-6">
+                        <section class="border rounded-3 p-3 h-100">
+                            <h2 class="h6 text-primary mb-3">Подсобное хозяйство и земельный участок</h2>
+                            <div class="form-check mb-3">
+                                <input asp-for="HasSubsidiaryFarm" class="form-check-input" />
+                                <label asp-for="HasSubsidiaryFarm" class="form-check-label">Имеется подсобное хозяйство</label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input asp-for="HasLandPlot" class="form-check-input" />
+                                <label asp-for="HasLandPlot" class="form-check-label">Имеется земельный участок</label>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="LandLocation" class="form-label">Расположение земельного участка</label>
+                                <input asp-for="LandLocation" class="form-control" maxlength="10" />
+                                <span asp-validation-for="LandLocation" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="LandUse" class="form-label">Назначение / использование участка</label>
+                                <input asp-for="LandUse" class="form-control" maxlength="20" />
+                                <span asp-validation-for="LandUse" class="text-danger small"></span>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-12 col-xl-6">
+                        <section class="border rounded-3 p-3 h-100">
+                            <h2 class="h6 text-primary mb-3">Противопожарные условия</h2>
+                            <div class="form-check mb-2">
+                                <input asp-for="ApiStatus" class="form-check-input" />
+                                <label asp-for="ApiStatus" class="form-check-label">АПИ</label>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="ApiDate" class="form-label">Значение / дата АПИ</label>
+                                <input asp-for="ApiDate" type="number" min="0" class="form-control" />
+                                <span asp-validation-for="ApiDate" class="text-danger small"></span>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input asp-for="SzuStatus" class="form-check-input" />
+                                <label asp-for="SzuStatus" class="form-check-label">СЗУ</label>
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="SzuDate" class="form-label">Значение / дата СЗУ</label>
+                                <input asp-for="SzuDate" type="number" min="0" class="form-control" />
+                                <span asp-validation-for="SzuDate" class="text-danger small"></span>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                    <a asp-action="Housing" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="btn btn-outline-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>Сохранить
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="row g-3">
+                <div class="col-12 col-xl-6">
+                    <section class="border rounded-3 p-3 h-100">
+                        <h2 class="h6 text-primary mb-3">Общие характеристики жилья</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-6 text-muted">Количество комнат</dt><dd class="col-sm-6">@(Model.CountRoom?.ToString() ?? "—")</dd>
+                            <dt class="col-sm-6 text-muted">Благоустройство / описание</dt><dd class="col-sm-6">@(Model.Place ?? "—")</dd>
+                        </dl>
+                    </section>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <section class="border rounded-3 p-3 h-100">
+                        <h2 class="h6 text-primary mb-3">Коммунальные условия</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-5 text-muted">Водоснабжение</dt><dd class="col-sm-7">@(Model.WaterOptions.FirstOrDefault(x => x.Value == Model.WaterId?.ToString())?.Text ?? "—")</dd>
+                            <dt class="col-sm-5 text-muted">Газовая плита</dt><dd class="col-sm-7">@(Model.StoveOptions.FirstOrDefault(x => x.Value == Model.StoveId?.ToString())?.Text ?? "—")</dd>
+                            <dt class="col-sm-5 text-muted">Канализация</dt><dd class="col-sm-7">@(Model.SewerageOptions.FirstOrDefault(x => x.Value == Model.SewerageId?.ToString())?.Text ?? "—")</dd>
+                            <dt class="col-sm-5 text-muted">Отопление</dt><dd class="col-sm-7">@(Model.HeatingOptions.FirstOrDefault(x => x.Value == Model.HeatingId?.ToString())?.Text ?? "—")</dd>
+                        </dl>
+                    </section>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <section class="border rounded-3 p-3 h-100">
+                        <h2 class="h6 text-primary mb-3">Подсобное хозяйство и земельный участок</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-6 text-muted">Подсобное хозяйство</dt><dd class="col-sm-6">@(Model.HasSubsidiaryFarm ? "Имеется" : "Нет")</dd>
+                            <dt class="col-sm-6 text-muted">Земельный участок</dt><dd class="col-sm-6">@(Model.HasLandPlot ? "Имеется" : "Нет")</dd>
+                            <dt class="col-sm-6 text-muted">Расположение</dt><dd class="col-sm-6">@(Model.LandLocation ?? "—")</dd>
+                            <dt class="col-sm-6 text-muted">Назначение / использование</dt><dd class="col-sm-6">@(Model.LandUse ?? "—")</dd>
+                        </dl>
+                    </section>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <section class="border rounded-3 p-3 h-100">
+                        <h2 class="h6 text-primary mb-3">Противопожарные условия</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-6 text-muted">АПИ</dt><dd class="col-sm-6">@(Model.ApiStatus ? Model.ApiDate?.ToString() ?? "Да" : "Нет")</dd>
+                            <dt class="col-sm-6 text-muted">СЗУ</dt><dd class="col-sm-6">@(Model.SzuStatus ? Model.SzuDate?.ToString() ?? "Да" : "Нет")</dd>
+                        </dl>
+                    </section>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+                <a asp-action="EditHousing" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="btn btn-primary">
+                    <i class="bi bi-pencil me-1"></i>Редактировать
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
