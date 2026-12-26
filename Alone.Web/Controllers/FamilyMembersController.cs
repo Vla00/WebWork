@@ -72,22 +72,26 @@ public sealed class FamilyMembersController(
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            var partner = await _dbContext.sojitels
-                .FirstOrDefaultAsync(x => x.fk_alone == id, cancellationToken);
+            var partners = await _dbContext.sojitels
+                .Where(x => x.fk_alone == id)
+                .ToListAsync(cancellationToken);
 
-            if (partner is null)
+            if (partners.Count == 0)
             {
-                partner = new sojitel { fk_alone = id };
-                _dbContext.sojitels.Add(partner);
+                partners.Add(new sojitel { fk_alone = id });
+                _dbContext.sojitels.Add(partners[0]);
             }
 
-            partner.family = Clean(model.Partner.Family);
-            partner.name = Clean(model.Partner.Name);
-            partner.surname = Clean(model.Partner.Surname);
-            partner.pol = model.Partner.IsMale!.Value;
-            partner.date_ro = model.Partner.BirthDate;
-            partner.date_sm = model.Partner.DeathDate;
-            partner.dop = Clean(model.Partner.AdditionalInfo);
+            foreach (var partner in partners)
+            {
+                partner.family = Clean(model.Partner.Family);
+                partner.name = Clean(model.Partner.Name);
+                partner.surname = Clean(model.Partner.Surname);
+                partner.pol = model.Partner.IsMale!.Value;
+                partner.date_ro = model.Partner.BirthDate;
+                partner.date_sm = model.Partner.DeathDate;
+                partner.dop = Clean(model.Partner.AdditionalInfo);
+            }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -284,9 +288,21 @@ public sealed class FamilyMembersController(
         var person = await _dbContext.alones.FirstOrDefaultAsync(x => x.key_alone == id, cancellationToken);
         if (person is null) return NotFound();
 
-        person.dopKinder = Clean(otherChildrenInfo);
-        await _dbContext.SaveChangesAsync(cancellationToken);
-        TempData["SuccessMessage"] = "Дополнительные сведения сохранены.";
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            person.dopKinder = Clean(otherChildrenInfo);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            TempData["SuccessMessage"] = "Дополнительные сведения сохранены.";
+        }
+        catch (Exception exception)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogError(exception, "Ошибка сохранения дополнительных сведений о детях для личного дела {CaseNumber}.", id);
+            TempData["ErrorMessage"] = "Не удалось сохранить дополнительные сведения.";
+        }
+
         return RedirectToAction(nameof(Index), new { id, returnUrl = SafeReturnUrl(returnUrl) });
     }
 
