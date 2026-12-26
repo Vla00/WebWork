@@ -1,0 +1,22 @@
+@model int
+
+@{
+    ViewData["Title"] = $"Личное дело № {Model}";
+}
+
+<div class="workspace-card">
+    <div class="workspace-card-header d-flex align-items-center justify-content-between">
+        <div>
+            <h1 class="h5 mb-1">Личное дело № @Model</h1>
+            <div class="text-muted small">Карточка гражданина</div>
+        </div>
+        <a asp-controller="Search" asp-action="Index" asp-route-type="ByName" class="btn btn-outline-secondary btn-sm">
+            Вернуться к поиску
+        </a>
+    </div>
+    <div class="workspace-card-body">
+        <div class="alert alert-info mb-0">
+            Раздел личного дела подготовлен. Следующим этапом сюда будут перенесены сведения и остальные разделы из старого приложения.
+        </div>
+    </div>
+</div>
