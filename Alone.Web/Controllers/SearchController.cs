@@ -10,12 +10,21 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
     private readonly AloneDbContext _dbContext = dbContext;
 
     [HttpGet]
-    public async Task<IActionResult> ByName(PersonSearchViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string type, PersonSearchViewModel model, CancellationToken cancellationToken)
     {
-        ViewData["Title"] = "Поиск по ФИО";
+        type = string.IsNullOrWhiteSpace(type) ? "ByName" : type;
+        ViewData["SearchType"] = type;
+        ViewData["Title"] = type == "Advanced" ? "Детальный поиск" : "Поиск по ФИО";
+
+        if (type != "ByName")
+        {
+            model.Results.Clear();
+            model.Message = "Детальный поиск будет подключен следующим этапом.";
+            return View("Index", model);
+        }
 
         if (!model.SearchSubmitted)
-            return View(model);
+            return View("Index", model);
 
         var familyTerm = Normalize(model.Family);
         var nameTerm = Normalize(model.Name);
@@ -28,7 +37,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             !model.BirthDate.HasValue)
         {
             model.Message = "Введите хотя бы одно значение для поиска.";
-            return View(model);
+            return View("Index", model);
         }
 
         // Повторяет условия SearchFamily: если поле поиска не задано,
@@ -142,14 +151,28 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
         if (model.Results.Count == 0)
             model.Message = "По заданным условиям ничего не найдено.";
 
-        return View(model);
+        return View("Index", model);
+    }
+
+    [HttpGet]
+    public IActionResult ByName(PersonSearchViewModel model)
+    {
+        return RedirectToAction(nameof(Index), new
+        {
+            type = "ByName",
+            model.Family,
+            model.Name,
+            model.Surname,
+            model.BirthDate,
+            model.CaseNumber,
+            model.SearchSubmitted
+        });
     }
 
     [HttpGet]
     public IActionResult Advanced()
     {
-        ViewData["Title"] = "Детальный поиск";
-        return View();
+        return RedirectToAction(nameof(Index), new { type = "Advanced" });
     }
 
     private static string? Normalize(string? value)
