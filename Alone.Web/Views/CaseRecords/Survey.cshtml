@@ -46,10 +46,21 @@
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
                 <div class="row g-3">
                     <div class="col-12 col-lg-5">
-                        <label asp-for="SpecialistId" class="form-label">Специалист</label>
-                        <select asp-for="SpecialistId" asp-items="Model.SpecialistOptions" class="form-select">
-                            <option value="">Выберите специалиста</option>
-                        </select>
+                        <label asp-for="SpecialistSearch" class="form-label">Специалист</label>
+                        <input asp-for="SpecialistSearch"
+                               id="specialistSearch"
+                               class="form-control"
+                               list="specialistOptions"
+                               autocomplete="off"
+                               placeholder="Начните вводить ФИО специалиста..." />
+                        <input asp-for="SpecialistId" type="hidden" id="specialistId" />
+                        <datalist id="specialistOptions">
+                            @foreach (var option in Model.SpecialistOptions)
+                            {
+                                <option value="@option.Text" data-id="@option.Value"></option>
+                            }
+                        </datalist>
+                        <div class="form-text">Начните вводить фамилию или выберите специалиста из списка.</div>
                         <span asp-validation-for="SpecialistId" class="text-danger small"></span>
                     </div>
                     <div class="col-12 col-lg-3">
@@ -120,4 +131,25 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const search = document.getElementById('specialistSearch');
+            const specialistId = document.getElementById('specialistId');
+            const options = Array.from(document.querySelectorAll('#specialistOptions option'));
+
+            if (!search || !specialistId) return;
+
+            const findSelected = () => options.find(option =>
+                option.value.localeCompare(search.value.trim(), 'ru', { sensitivity: 'accent' }) === 0);
+
+            const syncSpecialist = () => {
+                const selected = findSelected();
+                specialistId.value = selected?.dataset.id ?? '';
+            };
+
+            search.addEventListener('input', syncSpecialist);
+            search.addEventListener('change', syncSpecialist);
+            syncSpecialist();
+        })();
+    </script>
 }
