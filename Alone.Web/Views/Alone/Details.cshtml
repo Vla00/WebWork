@@ -1,22 +1,100 @@
-@model int
+@model Alone.Web.Models.AloneDetailsViewModel
 
 @{
-    ViewData["Title"] = $"Личное дело № {Model}";
+    ViewData["Title"] = $"Личное дело № {Model.CaseNumber}";
+    var returnUrl = ViewData["ReturnUrl"]?.ToString() ?? Url.Action("Index", "Search", new { type = "ByName" });
 }
 
 <div class="workspace-card">
-    <div class="workspace-card-header d-flex align-items-center justify-content-between">
+    <div class="workspace-card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div>
-            <h1 class="h5 mb-1">Личное дело № @Model</h1>
-            <div class="text-muted small">Карточка гражданина</div>
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <h1 class="h5 mb-0">Личное дело № @Model.CaseNumber</h1>
+                @if (Model.IsClosed)
+                {
+                    <span class="badge bg-secondary">Закрыто</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Действующее</span>
+                }
+            </div>
+            <div class="text-muted small">@(!string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName : "ФИО не указано")</div>
         </div>
-        <a href="@(ViewData["ReturnUrl"])" class="btn btn-outline-secondary btn-sm">
-            Вернуться к поиску
+        <a href="@returnUrl" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Вернуться к поиску
         </a>
     </div>
+
     <div class="workspace-card-body">
-        <div class="alert alert-info mb-0">
-            Раздел личного дела подготовлен. Следующим этапом сюда будут перенесены сведения и остальные разделы из старого приложения.
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item"><button class="nav-link active" type="button">Сведения</button></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Члены семьи</button></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Жил. условия</button></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Категории</button></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Обследование</button></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Помощь</button></li>
+        </ul>
+
+        <div class="row g-3">
+            <div class="col-12 col-xl-6">
+                <section class="border rounded-3 p-3 h-100">
+                    <h2 class="h6 text-primary mb-3">Личные данные</h2>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4 text-muted">Фамилия</dt><dd class="col-sm-8">@(Model.Family ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Имя</dt><dd class="col-sm-8">@(Model.Name ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Отчество</dt><dd class="col-sm-8">@(Model.Surname ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Пол</dt><dd class="col-sm-8">@(Model.IsMale ? "Мужской" : "Женский")</dd>
+                        <dt class="col-sm-4 text-muted">Дата рождения</dt>
+                        <dd class="col-sm-8">@(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Дата назначения пенсии</dt>
+                        <dd class="col-sm-8">@(Model.PensionDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
+                    </dl>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <section class="border rounded-3 p-3 h-100">
+                    <h2 class="h6 text-primary mb-3">Проживание</h2>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4 text-muted">Сельский совет</dt><dd class="col-sm-8">@(Model.Selsovet ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Нас. пункт</dt><dd class="col-sm-8">@(Model.Country ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Улица</dt><dd class="col-sm-8">@(Model.FullAddress ?? "—")</dd>
+                    </dl>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <section class="border rounded-3 p-3 h-100">
+                    <h2 class="h6 text-primary mb-3">Контактные и дополнительные сведения</h2>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4 text-muted">Телефон</dt><dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Место работы</dt><dd class="col-sm-8">@(Model.PlaceWork ?? "—")</dd>
+                        <dt class="col-sm-4 text-muted">Доп. данные</dt><dd class="col-sm-8 text-break">@(Model.AdditionalInfo ?? "—")</dd>
+                    </dl>
+                </section>
+            </div>
+
+            @if (Model.IsClosed)
+            {
+                <div class="col-12">
+                    <section class="border border-secondary-subtle rounded-3 p-3">
+                        <h2 class="h6 mb-3">Сведения о закрытии дела</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-3 col-lg-2 text-muted">Дата закрытия</dt>
+                            <dd class="col-sm-9 col-lg-10">@(Model.ClosureDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
+                            <dt class="col-sm-3 col-lg-2 text-muted">Причина</dt>
+                            <dd class="col-sm-9 col-lg-10">@(Model.ClosureReason ?? "—")</dd>
+                            <dt class="col-sm-3 col-lg-2 text-muted">Дополнительно</dt>
+                            <dd class="col-sm-9 col-lg-10">@(Model.ClosureComment ?? "—")</dd>
+                        </dl>
+                    </section>
+                </div>
+            }
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+            <span class="text-muted small">Режим просмотра. Редактирование подключим следующим этапом.</span>
         </div>
     </div>
 </div>
