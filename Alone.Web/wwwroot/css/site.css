@@ -436,3 +436,91 @@ body {
   .sidebar-search-panel { max-width: 420px; }
   .search-workspace { min-height: 240px; }
 }
+
+
+/* Search result selection and quick case summary */
+.search-results-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 285px;
+  align-items: start;
+  gap: 16px;
+}
+.search-results-main { min-width: 0; }
+.search-result-row { cursor: pointer; transition: background-color .12s ease; }
+.search-result-row:hover { background: #edf5fb !important; }
+.search-result-row.selected > td {
+  background: #e5f1fb !important;
+  border-top-color: #9fc5e4;
+  border-bottom-color: #9fc5e4;
+}
+.search-result-row:focus-visible { outline: 2px solid #3985bf; outline-offset: -2px; }
+.case-summary {
+  position: sticky;
+  top: 16px;
+  min-height: 230px;
+  overflow: hidden;
+  border: 1px solid #e1e8ef;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(27, 47, 69, .045);
+}
+.case-summary-empty {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+}
+.case-summary-icon {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  color: #347db7;
+  background: #eaf3fa;
+  font-size: 25px;
+}
+.case-summary-content { padding: 17px; }
+.case-summary-content[hidden], .case-summary-field[hidden] { display: none !important; }
+.case-summary-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #edf0f4;
+}
+.case-summary-label {
+  color: #8291a1;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .9px;
+}
+.case-summary-number { color: #2b70a7; font-size: 13px; font-weight: 650; }
+.case-summary-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+.case-summary-field span { color: #8291a1; font-size: 11px; }
+.case-summary-field strong {
+  color: #2d3d50;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1199.98px) {
+  .search-results-layout { grid-template-columns: minmax(0, 1fr) 250px; gap: 12px; }
+}
+@media (max-width: 991.98px) {
+  .search-results-layout { grid-template-columns: 1fr; }
+  .case-summary { position: static; }
+  .case-summary-empty { min-height: 130px; }
+}
