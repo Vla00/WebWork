@@ -314,6 +314,7 @@ public sealed class FamilyMembersController(
             PersonName = string.Join(" ", new[] { family?.family1, family?.name, family?.surname }.Where(x => !string.IsNullOrWhiteSpace(x))),
             ReturnUrl = SafeReturnUrl(returnUrl),
             OtherChildrenInfo = person.dopKinder,
+            HasPartner = partner is not null,
             Partner = partner is null ? new PartnerViewModel() : new PartnerViewModel
             {
                 Family = partner.family,
