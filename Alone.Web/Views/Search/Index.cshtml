@@ -249,6 +249,14 @@
                     if (matches) visibleCount++;
                 });
 
+                const selectedRow = tbody.querySelector('.search-result-row.selected');
+                if (selectedRow?.hidden) {
+                    selectedRow.classList.remove('selected');
+                    selectedRow.setAttribute('aria-pressed', 'false');
+                    if (summaryEmpty) summaryEmpty.hidden = false;
+                    if (summaryContent) summaryContent.hidden = true;
+                }
+
                 if (countElement) countElement.textContent = visibleCount;
             }
 
