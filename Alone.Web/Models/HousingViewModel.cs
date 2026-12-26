@@ -39,6 +39,6 @@ public sealed class HousingViewModel
     public int? ApiDate { get; set; }
 
     public bool SzuStatus { get; set; }
-    [Range(2000, 2100, ErrorMessage = "Год СЗУ должен быть от 2000 до 2100."]
+    [Range(2000, 2100, ErrorMessage = "Год СЗУ должен быть от 2000 до 2100.")]
     public int? SzuDate { get; set; }
 }
