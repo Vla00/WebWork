@@ -47,7 +47,6 @@
             <div id="collapse-partner" class="accordion-collapse collapse " aria-labelledby="heading-partner" data-bs-parent="#familyMembersAccordion">
                 <div class="accordion-body p-3">
             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h6 text-primary mb-0">Сожитель</h2>
                 @if (Model.HasPartner)
                 {
                     <form asp-action="DeletePartner" asp-route-id="@Model.CaseNumber" method="post" onsubmit="return confirm('Удалить сведения о сожителе?');">
@@ -112,12 +111,12 @@
 
         <div class="accordion-item mb-2 border rounded-3 overflow-hidden">
             <h2 class="accordion-header" id="heading-relatives">
-                <button class="accordion-button  py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-relatives" aria-expanded="true" aria-controls="collapse-relatives">
+                <button class="accordion-button @(Model.RelativeForm.Id.HasValue ? "" : "collapsed") py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-relatives" aria-expanded="@(Model.RelativeForm.Id.HasValue ? "true" : "false")" aria-controls="collapse-relatives">
                     <span class="fw-semibold">Родственники</span>
                     <span class="text-muted small ms-2">@($"Записей: {Model.Relatives.Count}")</span>
                 </button>
             </h2>
-            <div id="collapse-relatives" class="accordion-collapse collapse show" aria-labelledby="heading-relatives" data-bs-parent="#familyMembersAccordion">
+            <div id="collapse-relatives" class="accordion-collapse collapse @(Model.RelativeForm.Id.HasValue ? "show" : "")" aria-labelledby="heading-relatives" data-bs-parent="#familyMembersAccordion">
                 <div class="accordion-body p-3">
             <form asp-action="SaveRelative" asp-route-id="@Model.CaseNumber" method="post" class="mb-3">
                 @Html.AntiForgeryToken()
@@ -187,12 +186,12 @@
 
         <div class="accordion-item mb-2 border rounded-3 overflow-hidden">
             <h2 class="accordion-header" id="heading-children">
-                <button class="accordion-button  py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-children" aria-expanded="true" aria-controls="collapse-children">
+                <button class="accordion-button @(Model.ChildForm.Id.HasValue ? "" : "collapsed") py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-children" aria-expanded="@(Model.ChildForm.Id.HasValue ? "true" : "false")" aria-controls="collapse-children">
                     <span class="fw-semibold">Дети</span>
                     <span class="text-muted small ms-2">@($"Записей: {Model.Children.Count}")</span>
                 </button>
             </h2>
-            <div id="collapse-children" class="accordion-collapse collapse show" aria-labelledby="heading-children" data-bs-parent="#familyMembersAccordion">
+            <div id="collapse-children" class="accordion-collapse collapse @(Model.ChildForm.Id.HasValue ? "show" : "")" aria-labelledby="heading-children" data-bs-parent="#familyMembersAccordion">
                 <div class="accordion-body p-3">
             <form asp-action="SaveChild" asp-route-id="@Model.CaseNumber" method="post" class="mb-3">
                 @Html.AntiForgeryToken()
