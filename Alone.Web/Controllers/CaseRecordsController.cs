@@ -335,11 +335,18 @@ public sealed class CaseRecordsController(
             .Select(x => new { x.key_speziolist, x.fio, x.typ })
             .ToListAsync(cancellationToken);
 
+        var specialistGroups = new Dictionary<int, SelectListGroup>
+        {
+            [0] = new SelectListGroup { Name = "Специалисты" },
+            [1] = new SelectListGroup { Name = "Инспекторы" },
+            [2] = new SelectListGroup { Name = "Соц. работники" }
+        };
+
         model.SpecialistOptions = specialists.Select(x => new SelectListItem
         {
             Value = x.key_speziolist.ToString(),
             Text = x.fio,
-            Group = new SelectListGroup { Name = x.typ == 0 ? "Специалисты" : x.typ == 1 ? "Инспекторы" : "Соц. работники" }
+            Group = specialistGroups[x.typ]
         }).ToList();
 
         return model;
