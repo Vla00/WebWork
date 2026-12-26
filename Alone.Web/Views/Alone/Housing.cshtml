@@ -101,12 +101,12 @@
                             </div>
                             <div class="mb-3">
                                 <label asp-for="LandLocation" class="form-label">Площадь зем. уч.</label>
-                                <input asp-for="LandLocation" class="form-control" maxlength="10" />
+                                <input asp-for="LandLocation" class="form-control" maxlength="10" disabled="@(Model.HasLandPlot ? null : "disabled")" />
                                 <span asp-validation-for="LandLocation" class="text-danger small"></span>
                             </div>
                             <div class="mb-0">
                                 <label asp-for="LandUse" class="form-label">Материальное положение</label>
-                                <select asp-for="LandUse" class="form-select">\n                                    <option value="">Не указано</option>\n                                    <option value="Хорошее">Хорошее</option>\n                                    <option value="Удовлетворительное">Удовлетворительное</option>\n                                    <option value="Неочень">Неочень</option>\n                                </select>
+                                <select asp-for="LandUse" class="form-select" disabled="@(Model.HasLandPlot ? null : "disabled")">\n                                    <option value="">Не указано</option>\n                                    <option value="Хорошее">Хорошее</option>\n                                    <option value="Удовлетворительное">Удовлетворительное</option>\n                                    <option value="Неочень">Неочень</option>\n                                </select>
                                 <span asp-validation-for="LandUse" class="text-danger small"></span>
                             </div>
                         </section>
