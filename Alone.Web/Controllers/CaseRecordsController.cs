@@ -329,17 +329,18 @@ public sealed class CaseRecordsController(
                 }).ToListAsync(cancellationToken)
         };
 
-        model.SpecialistOptions = await _dbContext.speziolists.AsNoTracking()
+        var specialists = await _dbContext.speziolists.AsNoTracking()
             .Where(x => x.del == false && x.typ >= 0 && x.typ <= 2)
             .OrderBy(x => x.typ).ThenBy(x => x.fio)
             .Select(x => new { x.key_speziolist, x.fio, x.typ })
-            .ToListAsync(cancellationToken)
-            .ContinueWith(task => task.Result.Select(x => new SelectListItem
-            {
-                Value = x.key_speziolist.ToString(),
-                Text = x.fio,
-                Group = new SelectListGroup { Name = x.typ == 0 ? "Специалисты" : x.typ == 1 ? "Инспекторы" : "Соц. работники" }
-            }).ToList(), cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        model.SpecialistOptions = specialists.Select(x => new SelectListItem
+        {
+            Value = x.key_speziolist.ToString(),
+            Text = x.fio,
+            Group = new SelectListGroup { Name = x.typ == 0 ? "Специалисты" : x.typ == 1 ? "Инспекторы" : "Соц. работники" }
+        }).ToList();
 
         return model;
     }
