@@ -1,7 +1,8 @@
 @{
     var isLoginPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Account";
     var isSearchSection = ViewContext.RouteData.Values["controller"]?.ToString() == "Search";
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var searchType = Context.Request.Query["type"].ToString();
+    if (string.IsNullOrWhiteSpace(searchType)) searchType = "ByName";
 }
 <!DOCTYPE html>
 <html lang="ru">
@@ -47,13 +48,52 @@ else
                 </button>
                 <div class="collapse @(isSearchSection ? "show" : "")" id="searchMenu">
                     <div class="sidebar-submenu">
-                        <a class="sidebar-sublink @(currentAction == "ByName" ? "active" : "")"
-                           asp-controller="Search" asp-action="ByName">По ФИО</a>
-                        <a class="sidebar-sublink @(currentAction == "Advanced" ? "active" : "")"
-                           asp-controller="Search" asp-action="Advanced">Детальный</a>
+                        <a class="sidebar-sublink @(searchType == "ByName" ? "active" : "")"
+                           asp-controller="Search" asp-action="Index" asp-route-type="ByName">По ФИО</a>
+                        <a class="sidebar-sublink @(searchType == "Advanced" ? "active" : "")"
+                           asp-controller="Search" asp-action="Index" asp-route-type="Advanced">Детальный</a>
                     </div>
                 </div>
-            </nav>
+                @if (isSearchSection)
+                {
+                    <div class="sidebar-search-panel">
+                        @if (searchType == "ByName")
+                        {
+                            <form asp-controller="Search" asp-action="Index" method="get" autocomplete="off">
+                                <input type="hidden" name="type" value="ByName" />
+                                <input type="hidden" name="SearchSubmitted" value="true" />
+                                <div class="sidebar-search-field">
+                                    <label for="Family">Фамилия</label>
+                                    <input id="Family" name="Family" value="@Context.Request.Query["Family"]" class="form-control form-control-sm" autocomplete="off" />
+                                </div>
+                                <div class="sidebar-search-field">
+                                    <label for="Name">Имя</label>
+                                    <input id="Name" name="Name" value="@Context.Request.Query["Name"]" class="form-control form-control-sm" autocomplete="off" />
+                                </div>
+                                <div class="sidebar-search-field">
+                                    <label for="Surname">Отчество</label>
+                                    <input id="Surname" name="Surname" value="@Context.Request.Query["Surname"]" class="form-control form-control-sm" autocomplete="off" />
+                                </div>
+                                <div class="sidebar-search-field">
+                                    <label for="BirthDate">Дата рождения</label>
+                                    <input id="BirthDate" name="BirthDate" type="date" value="@Context.Request.Query["BirthDate"]" class="form-control form-control-sm" />
+                                </div>
+                                <div class="sidebar-search-field">
+                                    <label for="CaseNumber">Номер дела</label>
+                                    <input id="CaseNumber" name="CaseNumber" type="number" min="1" value="@Context.Request.Query["CaseNumber"]" class="form-control form-control-sm" />
+                                </div>
+                                <div class="sidebar-search-actions">
+                                    <button type="submit" class="btn btn-primary btn-sm">Найти</button>
+                                    <a asp-controller="Search" asp-action="Index" asp-route-type="ByName" class="btn btn-outline-light btn-sm">Очистить</a>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="sidebar-search-placeholder">Поля детального поиска будут добавлены отдельно.</div>
+                        }
+                    </div>
+                }
 
             <div class="sidebar-footer">
                 <span class="sidebar-user">@User.Identity?.Name</span>
