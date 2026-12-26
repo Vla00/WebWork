@@ -201,4 +201,28 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const pairs = [
+                ['HasLandPlot', ['LandLocation', 'LandUse']],
+                ['ApiStatus', ['ApiDate']],
+                ['SzuStatus', ['SzuDate']]
+            ];
+
+            for (const [checkboxId, fieldIds] of pairs) {
+                const checkbox = document.getElementById(checkboxId);
+                if (!checkbox) continue;
+
+                const update = () => {
+                    for (const fieldId of fieldIds) {
+                        const field = document.getElementById(fieldId);
+                        if (field) field.disabled = !checkbox.checked;
+                    }
+                };
+
+                checkbox.addEventListener('change', update);
+                update();
+            }
+        })();
+    </script>
 }
