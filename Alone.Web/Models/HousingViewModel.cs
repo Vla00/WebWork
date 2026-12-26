@@ -35,10 +35,10 @@ public sealed class HousingViewModel
     public string? LandUse { get; set; }
 
     public bool ApiStatus { get; set; }
-    [Range(0, 9999, ErrorMessage = "Укажите корректное значение АПИ.")]
+    [Range(2000, 2100, ErrorMessage = "Год АПИ должен быть от 2000 до 2100.")]
     public int? ApiDate { get; set; }
 
     public bool SzuStatus { get; set; }
-    [Range(0, 9999, ErrorMessage = "Укажите корректное значение СЗУ.")]
+    [Range(2000, 2100, ErrorMessage = "Год СЗУ должен быть от 2000 до 2100."]
     public int? SzuDate { get; set; }
 }
