@@ -250,3 +250,27 @@ ModelManifest.xml
 
 # FAKE - F# Make
 .fake/
+/Alone.Web/bin/Debug/net10.0/Alone.Web.dll
+/Alone.Web/bin/Debug/net10.0/Alone.Web.exe
+/Alone.Web/bin/Debug/net10.0/Alone.Web.pdb
+/Alone.Web/bin/Debug/net10.0/Alone.Web.staticwebassets.endpoints.json
+/Alone.Web/bin/Debug/net10.0/Alone.Web.staticwebassets.runtime.json
+/Alone.Web/obj/Debug/net10.0/ref/Alone.Web.dll
+/Alone.Web/obj/Debug/net10.0/Alone.Web.AssemblyInfo.cs
+/Alone.Web/obj/Debug/net10.0/Alone.Web.AssemblyInfoInputs.cache
+/Alone.Web/obj/Debug/net10.0/Alone.Web.csproj.AssemblyReference.cache
+/Alone.Web/obj/Debug/net10.0/Alone.Web.csproj.FileListAbsolute.txt
+/Alone.Web/obj/Debug/net10.0/Alone.Web.dll
+/Alone.Web/obj/Debug/net10.0/Alone.Web.pdb
+/Alone.Web/obj/Debug/net10.0/Alone.Web.sourcelink.json
+/Alone.Web/obj/Debug/net10.0/apphost.exe
+/Alone.Web/obj/Debug/net10.0/rbcswa.dswa.cache.json
+/Alone.Web/obj/Debug/net10.0/refint/Alone.Web.dll
+/Alone.Web/obj/Debug/net10.0/rjimswa.dswa.cache.json
+/Alone.Web/obj/Debug/net10.0/rjsmcshtml.dswa.cache.json
+/Alone.Web/obj/Debug/net10.0/rjsmrazor.dswa.cache.json
+/Alone.Web/obj/Debug/net10.0/rpswa.dswa.cache.json
+/Alone.Web/obj/Debug/net10.0/staticwebassets.build.endpoints.json
+/Alone.Web/obj/Debug/net10.0/staticwebassets.build.json
+/Alone.Web/obj/Debug/net10.0/staticwebassets.build.json.cache
+/Alone.Web/obj/Debug/net10.0/staticwebassets.development.json
