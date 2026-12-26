@@ -9,6 +9,7 @@ public sealed class FamilyMembersViewModel
     public string? ReturnUrl { get; set; }
 
     public PartnerViewModel Partner { get; set; } = new();
+    public bool HasPartner { get; set; }
     public List<RelativeRowViewModel> Relatives { get; set; } = [];
     public RelativeViewModel RelativeForm { get; set; } = new();
     public List<ChildRowViewModel> Children { get; set; } = [];
@@ -19,11 +20,8 @@ public sealed class FamilyMembersViewModel
 
 public sealed class PartnerViewModel
 {
-    [Required(ErrorMessage = "Укажите фамилию.")]
     public string? Family { get; set; }
-    [Required(ErrorMessage = "Укажите имя.")]
     public string? Name { get; set; }
-    [Required(ErrorMessage = "Укажите отчество.")]
     public string? Surname { get; set; }
     [Required(ErrorMessage = "Выберите пол.")]
     public bool? IsMale { get; set; }
