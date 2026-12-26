@@ -27,6 +27,11 @@
     </div>
 
     <div class="workspace-card-body">
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success py-2" role="alert">@successMessage</div>
+        }
+
         <ul class="nav nav-tabs mb-3" role="tablist">
             <li class="nav-item"><button class="nav-link active" type="button">Сведения</button></li>
             <li class="nav-item"><button class="nav-link" type="button" disabled>Члены семьи</button></li>
@@ -36,65 +41,235 @@
             <li class="nav-item"><button class="nav-link" type="button" disabled>Помощь</button></li>
         </ul>
 
-        <div class="row g-3">
-            <div class="col-12 col-xl-6">
-                <section class="border rounded-3 p-3 h-100">
-                    <h2 class="h6 text-primary mb-3">Личные данные</h2>
-                    <dl class="row mb-0 small">
-                        <dt class="col-sm-4 text-muted">Фамилия</dt><dd class="col-sm-8">@(Model.Family ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Имя</dt><dd class="col-sm-8">@(Model.Name ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Отчество</dt><dd class="col-sm-8">@(Model.Surname ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Пол</dt><dd class="col-sm-8">@(Model.IsMale ? "Мужской" : "Женский")</dd>
-                        <dt class="col-sm-4 text-muted">Дата рождения</dt>
-                        <dd class="col-sm-8">@(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Дата назначения пенсии</dt>
-                        <dd class="col-sm-8">@(Model.PensionDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
-                    </dl>
-                </section>
-            </div>
+        @if (Model.IsEditing)
+        {
+            <form asp-controller="Alone" asp-action="Edit" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
 
-            <div class="col-12 col-xl-6">
-                <section class="border rounded-3 p-3 h-100">
-                    <h2 class="h6 text-primary mb-3">Проживание</h2>
-                    <dl class="row mb-0 small">
-                        <dt class="col-sm-4 text-muted">Сельский совет</dt><dd class="col-sm-8">@(Model.Selsovet ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Нас. пункт</dt><dd class="col-sm-8">@(Model.Country ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Улица</dt><dd class="col-sm-8">@(Model.FullAddress ?? "—")</dd>
-                    </dl>
-                </section>
-            </div>
+                <div class="row g-3">
+                    <div class="col-12 col-xl-6">
+                        <section class="border rounded-3 p-3 h-100">
+                            <h2 class="h6 text-primary mb-3">Личные данные</h2>
+                            <div class="mb-3">
+                                <label asp-for="Family" class="form-label">Фамилия <span class="text-danger">*</span></label>
+                                <input asp-for="Family" class="form-control" />
+                                <span asp-validation-for="Family" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label">Имя</label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Surname" class="form-label">Отчество</label>
+                                <input asp-for="Surname" class="form-control" />
+                                <span asp-validation-for="Surname" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label d-block">Пол</label>
+                                <div class="form-check form-check-inline">
+                                    <input asp-for="IsMale" class="form-check-input" type="radio" value="true" id="genderMale" />
+                                    <label class="form-check-label" for="genderMale">Мужской</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input asp-for="IsMale" class="form-check-input" type="radio" value="false" id="genderFemale" />
+                                    <label class="form-check-label" for="genderFemale">Женский</label>
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="BirthDate" class="form-label">Дата рождения</label>
+                                <input asp-for="BirthDate" type="date" class="form-control" />
+                            </div>
+                            <div class="form-text mt-2">
+                                Дата назначения пенсии: @(Model.PensionDate?.ToString("dd.MM.yyyy") ?? "не указана")
+                            </div>
+                        </section>
+                    </div>
 
-            <div class="col-12 col-xl-6">
-                <section class="border rounded-3 p-3 h-100">
-                    <h2 class="h6 text-primary mb-3">Контактные и дополнительные сведения</h2>
-                    <dl class="row mb-0 small">
-                        <dt class="col-sm-4 text-muted">Телефон</dt><dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Место работы</dt><dd class="col-sm-8">@(Model.PlaceWork ?? "—")</dd>
-                        <dt class="col-sm-4 text-muted">Доп. данные</dt><dd class="col-sm-8 text-break">@(Model.AdditionalInfo ?? "—")</dd>
-                    </dl>
-                </section>
-            </div>
+                    <div class="col-12 col-xl-6">
+                        <section class="border rounded-3 p-3 h-100">
+                            <h2 class="h6 text-primary mb-3">Проживание</h2>
+                            <div class="mb-3">
+                                <label asp-for="SelsovetId" class="form-label">Сельский совет</label>
+                                <select asp-for="SelsovetId" asp-items="Model.SelsovetOptions" class="form-select" id="selsovetSelect">
+                                    <option value="">Выберите сельский совет</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="CountryId" class="form-label">Населённый пункт</label>
+                                <select asp-for="CountryId" asp-items="Model.CountryOptions" class="form-select" id="countrySelect">
+                                    <option value="">Выберите населённый пункт</option>
+                                </select>
+                                <span asp-validation-for="CountryId" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="StreetTypeId" class="form-label">Тип улицы</label>
+                                <select asp-for="StreetTypeId" asp-items="Model.StreetTypeOptions" class="form-select">
+                                    <option value="">Выберите тип улицы</option>
+                                </select>
+                                <span asp-validation-for="StreetTypeId" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Street" class="form-label">Улица</label>
+                                <input asp-for="Street" class="form-control" />
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <label asp-for="House" class="form-label">Дом</label>
+                                    <input asp-for="House" type="number" min="0" class="form-control" />
+                                </div>
+                                <div class="col-4">
+                                    <label asp-for="Housing" class="form-label">Корпус</label>
+                                    <input asp-for="Housing" class="form-control" maxlength="3" />
+                                </div>
+                                <div class="col-4">
+                                    <label asp-for="Apartment" class="form-label">Квартира</label>
+                                    <input asp-for="Apartment" type="number" min="0" class="form-control" />
+                                </div>
+                            </div>
+                        </section>
+                    </div>
 
-            @if (Model.IsClosed)
-            {
-                <div class="col-12">
-                    <section class="border border-secondary-subtle rounded-3 p-3">
-                        <h2 class="h6 mb-3">Сведения о закрытии дела</h2>
+                    <div class="col-12 col-xl-6">
+                        <section class="border rounded-3 p-3 h-100">
+                            <h2 class="h6 text-primary mb-3">Контактные и дополнительные сведения</h2>
+                            <div class="mb-3">
+                                <label asp-for="Phone" class="form-label">Телефон</label>
+                                <input asp-for="Phone" class="form-control" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="PlaceWork" class="form-label">Место работы</label>
+                                <input asp-for="PlaceWork" class="form-control" />
+                            </div>
+                            <div class="mb-0">
+                                <label asp-for="AdditionalInfo" class="form-label">Дополнительные сведения</label>
+                                <textarea asp-for="AdditionalInfo" class="form-control" rows="4"></textarea>
+                            </div>
+                        </section>
+                    </div>
+
+                    @if (Model.IsClosed)
+                    {
+                        <div class="col-12">
+                            <section class="border border-secondary-subtle rounded-3 p-3">
+                                <h2 class="h6 mb-3">Сведения о закрытии дела</h2>
+                                <dl class="row mb-0 small">
+                                    <dt class="col-sm-3 col-lg-2 text-muted">Дата закрытия</dt>
+                                    <dd class="col-sm-9 col-lg-10">@(Model.ClosureDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
+                                    <dt class="col-sm-3 col-lg-2 text-muted">Причина</dt>
+                                    <dd class="col-sm-9 col-lg-10">@(Model.ClosureReason ?? "—")</dd>
+                                    <dt class="col-sm-3 col-lg-2 text-muted">Дополнительно</dt>
+                                    <dd class="col-sm-9 col-lg-10">@(Model.ClosureComment ?? "—")</dd>
+                                </dl>
+                            </section>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                    <a asp-action="Details" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="btn btn-outline-secondary">
+                        Отмена
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>Сохранить
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="row g-3">
+                <div class="col-12 col-xl-6">
+                    <section class="border rounded-3 p-3 h-100">
+                        <h2 class="h6 text-primary mb-3">Личные данные</h2>
                         <dl class="row mb-0 small">
-                            <dt class="col-sm-3 col-lg-2 text-muted">Дата закрытия</dt>
-                            <dd class="col-sm-9 col-lg-10">@(Model.ClosureDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
-                            <dt class="col-sm-3 col-lg-2 text-muted">Причина</dt>
-                            <dd class="col-sm-9 col-lg-10">@(Model.ClosureReason ?? "—")</dd>
-                            <dt class="col-sm-3 col-lg-2 text-muted">Дополнительно</dt>
-                            <dd class="col-sm-9 col-lg-10">@(Model.ClosureComment ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Фамилия</dt><dd class="col-sm-8">@(Model.Family ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Имя</dt><dd class="col-sm-8">@(Model.Name ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Отчество</dt><dd class="col-sm-8">@(Model.Surname ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Пол</dt><dd class="col-sm-8">@(Model.IsMale ? "Мужской" : "Женский")</dd>
+                            <dt class="col-sm-4 text-muted">Дата рождения</dt>
+                            <dd class="col-sm-8">@(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Дата назначения пенсии</dt>
+                            <dd class="col-sm-8">@(Model.PensionDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
                         </dl>
                     </section>
                 </div>
-            }
-        </div>
 
-        <div class="d-flex justify-content-end mt-3">
-            <span class="text-muted small">Режим просмотра. Редактирование подключим следующим этапом.</span>
-        </div>
+                <div class="col-12 col-xl-6">
+                    <section class="border rounded-3 p-3 h-100">
+                        <h2 class="h6 text-primary mb-3">Проживание</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-4 text-muted">Сельский совет</dt><dd class="col-sm-8">@(Model.Selsovet ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Нас. пункт</dt><dd class="col-sm-8">@(Model.Country ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Улица</dt><dd class="col-sm-8">@(Model.FullAddress ?? "—")</dd>
+                        </dl>
+                    </section>
+                </div>
+
+                <div class="col-12 col-xl-6">
+                    <section class="border rounded-3 p-3 h-100">
+                        <h2 class="h6 text-primary mb-3">Контактные и дополнительные сведения</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-4 text-muted">Телефон</dt><dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Место работы</dt><dd class="col-sm-8">@(Model.PlaceWork ?? "—")</dd>
+                            <dt class="col-sm-4 text-muted">Доп. данные</dt><dd class="col-sm-8 text-break">@(Model.AdditionalInfo ?? "—")</dd>
+                        </dl>
+                    </section>
+                </div>
+
+                @if (Model.IsClosed)
+                {
+                    <div class="col-12">
+                        <section class="border border-secondary-subtle rounded-3 p-3">
+                            <h2 class="h6 mb-3">Сведения о закрытии дела</h2>
+                            <dl class="row mb-0 small">
+                                <dt class="col-sm-3 col-lg-2 text-muted">Дата закрытия</dt>
+                                <dd class="col-sm-9 col-lg-10">@(Model.ClosureDate?.ToString("dd.MM.yyyy") ?? "—")</dd>
+                                <dt class="col-sm-3 col-lg-2 text-muted">Причина</dt>
+                                <dd class="col-sm-9 col-lg-10">@(Model.ClosureReason ?? "—")</dd>
+                                <dt class="col-sm-3 col-lg-2 text-muted">Дополнительно</dt>
+                                <dd class="col-sm-9 col-lg-10">@(Model.ClosureComment ?? "—")</dd>
+                            </dl>
+                        </section>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+                <a asp-action="Edit" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="btn btn-primary">
+                    <i class="bi bi-pencil me-1"></i>Редактировать
+                </a>
+            </div>
+        }
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const selsovet = document.getElementById('selsovetSelect');
+            const country = document.getElementById('countrySelect');
+
+            if (!selsovet || !country) return;
+
+            selsovet.addEventListener('change', async () => {
+                country.innerHTML = '<option value="">Выберите населённый пункт</option>';
+                if (!selsovet.value) return;
+
+                const url = '@Url.Action("Countries", "Alone")' + '?selsovetId=' + encodeURIComponent(selsovet.value);
+                const response = await fetch(url);
+                if (!response.ok) return;
+
+                const items = await response.json();
+                for (const item of items) {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = item.name;
+                    country.appendChild(option);
+                }
+            });
+        })();
+    </script>
+}
