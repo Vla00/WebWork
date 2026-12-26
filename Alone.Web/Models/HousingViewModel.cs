@@ -10,7 +10,7 @@ public sealed class HousingViewModel
     public bool IsEditing { get; set; }
 
     [Range(0, 100, ErrorMessage = "Количество комнат должно быть от 0 до 100.")]
-    public int? CountRoom { get; set; }
+    public int? CountRoom { get; set; } = 0;
 
     [StringLength(15)]
     public string? Place { get; set; }
