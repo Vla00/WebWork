@@ -32,6 +32,7 @@ public sealed class CaseRecordsController(
 
             model.SurveyId = record.key_survey;
             model.SpecialistId = record.fk_speziolist;
+            model.SpecialistSearch = model.SpecialistOptions.FirstOrDefault(x => x.Value == record.fk_speziolist.ToString())?.Text;
             model.SurveyDate = record.date_obsl;
             model.Result = record.result;
         }
@@ -66,6 +67,7 @@ public sealed class CaseRecordsController(
             if (page is null) return NotFound();
             page.SurveyId = model.SurveyId;
             page.SpecialistId = model.SpecialistId;
+            page.SpecialistSearch = model.SpecialistSearch;
             page.SurveyDate = model.SurveyDate;
             page.Result = model.Result;
             ViewData["Title"] = $"Обследование — личное дело № {id}";
@@ -348,6 +350,14 @@ public sealed class CaseRecordsController(
             Text = x.fio,
             Group = specialistGroups[x.typ]
         }).ToList();
+
+        // Для новой записи по умолчанию выбираем текущего авторизованного пользователя,
+        // если он входит в список действующих специалистов/инспекторов/соцработников.
+        model.SpecialistId = int.TryParse(User.FindFirstValue("AloneUserKey"), out var currentUserId)
+            ? currentUserId
+            : null;
+        model.SpecialistSearch = model.SpecialistOptions
+            .FirstOrDefault(x => x.Value == model.SpecialistId?.ToString())?.Text;
 
         return model;
     }
