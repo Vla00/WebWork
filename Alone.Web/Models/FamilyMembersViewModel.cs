@@ -52,7 +52,7 @@ public sealed class ChildViewModel
     public int? Id { get; set; }
     [Required(ErrorMessage = "Укажите ФИО ребёнка.")]
     public string? FullName { get; set; }
-    [Range(1900, 2100, ErrorMessage = "Укажите корректный год рождения.")]
+    [Range(1, 2100, ErrorMessage = "Укажите корректный год рождения.")]
     public int? BirthYear { get; set; }
     public string? PlaceOfWork { get; set; }
     public string? Address { get; set; }
