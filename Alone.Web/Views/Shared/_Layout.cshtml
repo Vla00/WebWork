@@ -64,23 +64,23 @@ else
                                 <input type="hidden" name="SearchSubmitted" value="true" />
                                 <div class="sidebar-search-field">
                                     <label for="Family">Фамилия</label>
-                                    <input id="Family" name="Family" value="@Context.Request.Query["Family"]" class="form-control form-control-sm" autocomplete="off" />
+                                    <input id="Family" name="Family" value="@(Context.Request.Query["Family"].ToString())" class="form-control form-control-sm" autocomplete="off" />
                                 </div>
                                 <div class="sidebar-search-field">
                                     <label for="Name">Имя</label>
-                                    <input id="Name" name="Name" value="@Context.Request.Query["Name"]" class="form-control form-control-sm" autocomplete="off" />
+                                    <input id="Name" name="Name" value="@(Context.Request.Query["Name"].ToString())" class="form-control form-control-sm" autocomplete="off" />
                                 </div>
                                 <div class="sidebar-search-field">
                                     <label for="Surname">Отчество</label>
-                                    <input id="Surname" name="Surname" value="@Context.Request.Query["Surname"]" class="form-control form-control-sm" autocomplete="off" />
+                                    <input id="Surname" name="Surname" value="@(Context.Request.Query["Surname"].ToString())" class="form-control form-control-sm" autocomplete="off" />
                                 </div>
                                 <div class="sidebar-search-field">
                                     <label for="BirthDate">Дата рождения</label>
-                                    <input id="BirthDate" name="BirthDate" type="date" value="@Context.Request.Query["BirthDate"]" class="form-control form-control-sm" />
+                                    <input id="BirthDate" name="BirthDate" type="date" value="@(Context.Request.Query["BirthDate"].ToString())" class="form-control form-control-sm" />
                                 </div>
                                 <div class="sidebar-search-field">
                                     <label for="CaseNumber">Номер дела</label>
-                                    <input id="CaseNumber" name="CaseNumber" type="number" min="1" value="@Context.Request.Query["CaseNumber"]" class="form-control form-control-sm" />
+                                    <input id="CaseNumber" name="CaseNumber" type="number" min="1" value="@(Context.Request.Query["CaseNumber"].ToString())" class="form-control form-control-sm" />
                                 </div>
                                 <div class="sidebar-search-actions">
                                     <button type="submit" class="btn btn-primary btn-sm">Найти</button>
@@ -94,6 +94,7 @@ else
                         }
                     </div>
                 }
+            </nav>
 
             <div class="sidebar-footer">
                 <span class="sidebar-user">@User.Identity?.Name</span>
