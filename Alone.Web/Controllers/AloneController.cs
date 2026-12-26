@@ -113,7 +113,7 @@ public sealed class AloneController(
         try
         {
             // Основная запись alone.
-            person.pol = model.IsMale;
+            person.pol = model.IsMale!.Value;
             person.date_ro = model.BirthDate;
             person.fk_country = country!.key_country;
             person.phone = NullIfWhiteSpace(model.Phone);
@@ -224,7 +224,7 @@ public sealed class AloneController(
             AdditionalInfo = person.dop,
             Selsovet = person.fk_countryNavigation?.fk_selsovetNavigation?.selsovet1,
             Country = person.fk_countryNavigation?.country1,
-            SelsovetId = person.fk_countryNavigation?.fk_selsovet ?? 0,
+            SelsovetId = person.fk_countryNavigation?.fk_selsovet,
             CountryId = person.fk_country,
             StreetType = address?.fk_everyNavigation?.name,
             StreetTypeId = address?.fk_every,
@@ -258,7 +258,7 @@ public sealed class AloneController(
 
         model.CountryOptions = await _dbContext.countries
             .AsNoTracking()
-            .Where(x => x.fk_selsovet == model.SelsovetId)
+            .Where(x => x.fk_selsovet == (model.SelsovetId ?? 0))
             .OrderBy(x => x.country1)
             .Select(x => new SelectListItem
             {
