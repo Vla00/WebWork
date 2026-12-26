@@ -29,6 +29,23 @@ public sealed class AloneController(
         return View(model);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, string? returnUrl, CancellationToken cancellationToken)
+    {
+        if (id <= 0)
+            return NotFound();
+
+        var model = await LoadDetailsAsync(id, cancellationToken);
+        if (model is null)
+            return NotFound();
+
+        model.IsEditing = true;
+        ViewData["Title"] = $"Личное дело № {id}";
+        ViewData["ReturnUrl"] = GetReturnUrl(returnUrl);
+
+        return View("Details", model);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
@@ -54,15 +71,17 @@ public sealed class AloneController(
         if (country is null)
             ModelState.AddModelError(nameof(model.CountryId), "Выберите населённый пункт из указанного сельсовета.");
 
-        var streetType = await _dbContext.every_sets
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                x => x.key_every == model.StreetTypeId &&
-                     x.tabl == "v_international",
-                cancellationToken);
+        var streetType = model.StreetTypeId.HasValue
+            ? await _dbContext.every_sets
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    x => x.key_every == model.StreetTypeId.Value &&
+                         x.tabl == "v_international",
+                    cancellationToken)
+            : null;
 
-        if (streetType is null)
-            ModelState.AddModelError(nameof(model.StreetTypeId), "Выберите тип улицы.");
+        if (model.StreetTypeId.HasValue && streetType is null)
+            ModelState.AddModelError(nameof(model.StreetTypeId), "Выберите корректный тип улицы.");
 
         if (!ModelState.IsValid)
         {
@@ -102,7 +121,7 @@ public sealed class AloneController(
             person.dop = NullIfWhiteSpace(model.AdditionalInfo);
 
             // Единственная запись адреса.
-            address.fk_every = streetType!.key_every;
+            address.fk_every = streetType?.key_every;
             address.street = NullIfWhiteSpace(model.Street);
             address.house = model.House;
             address.housing = NullIfWhiteSpace(model.Housing);
@@ -208,7 +227,7 @@ public sealed class AloneController(
             SelsovetId = person.fk_countryNavigation?.fk_selsovet ?? 0,
             CountryId = person.fk_country,
             StreetType = address?.fk_everyNavigation?.name,
-            StreetTypeId = address?.fk_every ?? 0,
+            StreetTypeId = address?.fk_every,
             Street = address?.street,
             House = address?.house,
             Housing = address?.housing,
