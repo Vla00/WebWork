@@ -11,23 +11,31 @@ public sealed class AloneDetailsViewModel
     [StringLength(100)]
     public string? Family { get; set; }
 
+    [Required(ErrorMessage = "Не заполнено имя.")]
     [StringLength(100)]
     public string? Name { get; set; }
 
+    [Required(ErrorMessage = "Не заполнено отчество.")]
     [StringLength(100)]
     public string? Surname { get; set; }
 
-    public bool IsMale { get; set; }
+    [Required(ErrorMessage = "Не указан пол.")]
+    public bool? IsMale { get; set; }
 
+    [Required(ErrorMessage = "Не указана дата рождения.")]
     [DataType(DataType.Date)]
     public DateOnly? BirthDate { get; set; }
 
     public DateOnly? PensionDate { get; set; }
 
-    public int SelsovetId { get; set; }
-    public int CountryId { get; set; }
+    [Required(ErrorMessage = "Не выбран сельский совет.")]
+    public int? SelsovetId { get; set; }
+
+    [Required(ErrorMessage = "Не выбран населённый пункт.")]
+    public int? CountryId { get; set; }
     public int? StreetTypeId { get; set; }
 
+    [Required(ErrorMessage = "Не указана улица.")]
     [StringLength(100)]
     public string? Street { get; set; }
 
