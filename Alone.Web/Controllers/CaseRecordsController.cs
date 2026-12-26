@@ -347,7 +347,7 @@ public sealed class CaseRecordsController(
         model.SpecialistOptions = specialists.Select(x => new SelectListItem
         {
             Value = x.key_speziolist.ToString(),
-            Text = x.fio,
+            Text = $"{x.fio} — {specialistGroups[x.typ].Name}",
             Group = specialistGroups[x.typ]
         }).ToList();
 
