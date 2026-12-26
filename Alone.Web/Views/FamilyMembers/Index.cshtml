@@ -1,0 +1,254 @@
+@model Alone.Web.Models.FamilyMembersViewModel
+
+@{
+    ViewData["Title"] = $"Члены семьи — личное дело № {Model.CaseNumber}";
+    var returnUrl = Model.ReturnUrl ?? Url.Action("Index", "Search", new { type = "ByName" });
+}
+
+<div class="workspace-card">
+    <div class="workspace-card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h1 class="h5 mb-1">Члены семьи — личное дело № @Model.CaseNumber</h1>
+            <div class="text-muted small">@(!string.IsNullOrWhiteSpace(Model.PersonName) ? Model.PersonName : "ФИО не указано")</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Alone" asp-action="Details" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="btn btn-outline-secondary btn-sm">Личное дело</a>
+            <a href="@returnUrl" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>К поиску</a>
+        </div>
+    </div>
+
+    <div class="workspace-card-body">
+        @if (TempData["SuccessMessage"] is string success)
+        {
+            <div class="alert alert-success py-2" role="alert">@success</div>
+        }
+        @if (TempData["ErrorMessage"] is string error)
+        {
+            <div class="alert alert-danger py-2" role="alert">@error</div>
+        }
+
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a class="nav-link" asp-controller="Alone" asp-action="Details" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Сведения</a></li>
+            <li class="nav-item"><a class="nav-link active" asp-action="Index" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Члены семьи</a></li>
+            <li class="nav-item"><a class="nav-link" asp-controller="Alone" asp-action="Housing" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Жил. условия</a></li>
+            <li class="nav-item"><button class="nav-link" type="button" disabled>Категории</button></li>
+            <li class="nav-item"><a class="nav-link" asp-controller="CaseRecords" asp-action="Survey" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Обследование</a></li>
+            <li class="nav-item"><a class="nav-link" asp-controller="CaseRecords" asp-action="Help" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Помощь</a></li>
+        </ul>
+
+        <section class="border rounded-3 p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h6 text-primary mb-0">Сожитель</h2>
+                @if (Model.Partner.Family is not null || Model.Partner.Name is not null || Model.Partner.Surname is not null)
+                {
+                    <form asp-action="DeletePartner" asp-route-id="@Model.CaseNumber" method="post" onsubmit="return confirm('Удалить сведения о сожителе?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash me-1"></i>Удалить</button>
+                    </form>
+                }
+            </div>
+            <form asp-action="SavePartner" asp-route-id="@Model.CaseNumber" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ReturnUrl" value="@returnUrl" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Partner.Family" class="form-label">Фамилия</label>
+                        <input asp-for="Partner.Family" class="form-control" />
+                        <span asp-validation-for="Partner.Family" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Partner.Name" class="form-label">Имя</label>
+                        <input asp-for="Partner.Name" class="form-control" />
+                        <span asp-validation-for="Partner.Name" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Partner.Surname" class="form-label">Отчество</label>
+                        <input asp-for="Partner.Surname" class="form-control" />
+                        <span asp-validation-for="Partner.Surname" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label d-block">Пол</label>
+                        <div class="form-check form-check-inline">
+                            <input asp-for="Partner.IsMale" class="form-check-input" type="radio" value="true" id="partnerMale" />
+                            <label class="form-check-label" for="partnerMale">Мужской</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input asp-for="Partner.IsMale" class="form-check-input" type="radio" value="false" id="partnerFemale" />
+                            <label class="form-check-label" for="partnerFemale">Женский</label>
+                        </div>
+                        <span asp-validation-for="Partner.IsMale" class="text-danger small d-block"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Partner.BirthDate" class="form-label">Дата рождения</label>
+                        <input asp-for="Partner.BirthDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Partner.DeathDate" class="form-label">Дата смерти</label>
+                        <input asp-for="Partner.DeathDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Partner.AdditionalInfo" class="form-label">Дополнительные сведения</label>
+                        <textarea asp-for="Partner.AdditionalInfo" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-check-lg me-1"></i>Сохранить сожителя</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="border rounded-3 p-3 mb-4">
+            <h2 class="h6 text-primary mb-3">Родственники</h2>
+            <form asp-action="SaveRelative" asp-route-id="@Model.CaseNumber" method="post" class="mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ReturnUrl" value="@returnUrl" />
+                <input type="hidden" asp-for="RelativeForm.Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label asp-for="RelativeForm.FullName" class="form-label">ФИО</label>
+                        <input asp-for="RelativeForm.FullName" class="form-control" />
+                        <span asp-validation-for="RelativeForm.FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-lg-3">
+                        <label asp-for="RelativeForm.RelationshipId" class="form-label">Степень родства</label>
+                        <select asp-for="RelativeForm.RelationshipId" asp-items="Model.RelationshipOptions" class="form-select">
+                            <option value="">Не указана</option>
+                        </select>
+                        <span asp-validation-for="RelativeForm.RelationshipId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-lg-4">
+                        <label asp-for="RelativeForm.AdditionalInfo" class="form-label">Дополнительные данные</label>
+                        <input asp-for="RelativeForm.AdditionalInfo" class="form-control" />
+                    </div>
+                    <div class="col-12 col-lg-1 d-grid">
+                        <button class="btn btn-primary btn-sm" type="submit" title="Сохранить"><i class="bi bi-check-lg"></i></button>
+                    </div>
+                </div>
+                @if (Model.RelativeForm.Id.HasValue)
+                {
+                    <div class="mt-2"><a asp-action="Index" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="small">Отменить редактирование</a></div>
+                }
+            </form>
+            @if (Model.Relatives.Count == 0)
+            {
+                <div class="text-muted small">Родственники не указаны.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead><tr><th>ФИО</th><th>Степень родства</th><th>Дополнительные данные</th><th class="text-end">Действия</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in Model.Relatives)
+                        {
+                            <tr>
+                                <td>@item.FullName</td>
+                                <td>@(item.Relationship ?? "—")</td>
+                                <td class="text-break">@(item.AdditionalInfo ?? "—")</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Index" asp-route-id="@Model.CaseNumber" asp-route-editRelativeId="@item.Id" asp-route-returnUrl="@returnUrl" class="btn btn-outline-primary btn-sm" title="Редактировать"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="DeleteRelative" asp-route-id="@Model.CaseNumber" method="post" class="d-inline" onsubmit="return confirm('Удалить родственника?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="relativeId" value="@item.Id" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button class="btn btn-outline-danger btn-sm" type="submit" title="Удалить"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="border rounded-3 p-3 mb-4">
+            <h2 class="h6 text-primary mb-3">Дети</h2>
+            <form asp-action="SaveChild" asp-route-id="@Model.CaseNumber" method="post" class="mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ReturnUrl" value="@returnUrl" />
+                <input type="hidden" asp-for="ChildForm.Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label asp-for="ChildForm.FullName" class="form-label">ФИО</label>
+                        <input asp-for="ChildForm.FullName" class="form-control" />
+                        <span asp-validation-for="ChildForm.FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label asp-for="ChildForm.BirthYear" class="form-label">Год рождения</label>
+                        <input asp-for="ChildForm.BirthYear" type="number" min="1900" max="2100" class="form-control" />
+                        <span asp-validation-for="ChildForm.BirthYear" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-lg-2">
+                        <label asp-for="ChildForm.PlaceOfWork" class="form-label">Место работы</label>
+                        <input asp-for="ChildForm.PlaceOfWork" class="form-control" />
+                    </div>
+                    <div class="col-12 col-lg-3">
+                        <label asp-for="ChildForm.Address" class="form-label">Адрес</label>
+                        <input asp-for="ChildForm.Address" class="form-control" />
+                    </div>
+                    <div class="col-12 col-lg-1 d-grid">
+                        <button class="btn btn-primary btn-sm" type="submit" title="Сохранить"><i class="bi bi-check-lg"></i></button>
+                    </div>
+                </div>
+                @if (Model.ChildForm.Id.HasValue)
+                {
+                    <div class="mt-2"><a asp-action="Index" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="small">Отменить редактирование</a></div>
+                }
+            </form>
+            @if (Model.Children.Count == 0)
+            {
+                <div class="text-muted small">Дети не указаны.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead><tr><th>ФИО</th><th>Год рождения</th><th>Место работы</th><th>Адрес</th><th class="text-end">Действия</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in Model.Children)
+                        {
+                            <tr>
+                                <td>@item.FullName</td>
+                                <td>@(item.BirthYear?.ToString() ?? "—")</td>
+                                <td>@(item.PlaceOfWork ?? "—")</td>
+                                <td>@(item.Address ?? "—")</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Index" asp-route-id="@Model.CaseNumber" asp-route-editChildId="@item.Id" asp-route-returnUrl="@returnUrl" class="btn btn-outline-primary btn-sm" title="Редактировать"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="DeleteChild" asp-route-id="@Model.CaseNumber" method="post" class="d-inline" onsubmit="return confirm('Удалить сведения о ребёнке?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="childId" value="@item.Id" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button class="btn btn-outline-danger btn-sm" type="submit" title="Удалить"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="border rounded-3 p-3">
+            <h2 class="h6 text-primary mb-3">Прочее</h2>
+            <form asp-action="SaveOther" asp-route-id="@Model.CaseNumber" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <label for="otherChildrenInfo" class="form-label">Дополнительные сведения о детях</label>
+                <textarea id="otherChildrenInfo" name="otherChildrenInfo" class="form-control" rows="3">@Model.OtherChildrenInfo</textarea>
+                <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-check-lg me-1"></i>Сохранить</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
