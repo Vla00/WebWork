@@ -39,7 +39,7 @@
         <section class="border rounded-3 p-3 mb-4">
             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h6 text-primary mb-0">Сожитель</h2>
-                @if (Model.Partner.Family is not null || Model.Partner.Name is not null || Model.Partner.Surname is not null)
+                @if (Model.HasPartner)
                 {
                     <form asp-action="DeletePartner" asp-route-id="@Model.CaseNumber" method="post" onsubmit="return confirm('Удалить сведения о сожителе?');">
                         @Html.AntiForgeryToken()
