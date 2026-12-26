@@ -51,7 +51,7 @@
                                 <span asp-validation-for="CountRoom" class="text-danger small"></span>
                             </div>
                             <div class="mb-0">
-                                <label asp-for="Place" class="form-label">Благоустройство / описание жилья</label>
+                                <label asp-for="Place" class="form-label">Площадь жилья</label>
                                 <input asp-for="Place" class="form-control" maxlength="15" />
                                 <span asp-validation-for="Place" class="text-danger small"></span>
                             </div>
@@ -100,13 +100,13 @@
                                 <label asp-for="HasLandPlot" class="form-check-label">Имеется земельный участок</label>
                             </div>
                             <div class="mb-3">
-                                <label asp-for="LandLocation" class="form-label">Расположение земельного участка</label>
+                                <label asp-for="LandLocation" class="form-label">Площадь зем. уч.</label>
                                 <input asp-for="LandLocation" class="form-control" maxlength="10" />
                                 <span asp-validation-for="LandLocation" class="text-danger small"></span>
                             </div>
                             <div class="mb-0">
-                                <label asp-for="LandUse" class="form-label">Назначение / использование участка</label>
-                                <input asp-for="LandUse" class="form-control" maxlength="20" />
+                                <label asp-for="LandUse" class="form-label">Материальное положение</label>
+                                <select asp-for="LandUse" class="form-select">\n                                    <option value="">Не указано</option>\n                                    <option value="Хорошее">Хорошее</option>\n                                    <option value="Удовлетворительное">Удовлетворительное</option>\n                                    <option value="Неочень">Неочень</option>\n                                </select>
                                 <span asp-validation-for="LandUse" class="text-danger small"></span>
                             </div>
                         </section>
@@ -120,7 +120,7 @@
                                 <label asp-for="ApiStatus" class="form-check-label">АПИ</label>
                             </div>
                             <div class="mb-3">
-                                <label asp-for="ApiDate" class="form-label">Значение / дата АПИ</label>
+                                <label asp-for="ApiDate" class="form-label">Год АПИ</label>
                                 <input asp-for="ApiDate" type="number" min="0" class="form-control" />
                                 <span asp-validation-for="ApiDate" class="text-danger small"></span>
                             </div>
@@ -129,7 +129,7 @@
                                 <label asp-for="SzuStatus" class="form-check-label">СЗУ</label>
                             </div>
                             <div class="mb-0">
-                                <label asp-for="SzuDate" class="form-label">Значение / дата СЗУ</label>
+                                <label asp-for="SzuDate" class="form-label">Год СЗУ</label>
                                 <input asp-for="SzuDate" type="number" min="0" class="form-control" />
                                 <span asp-validation-for="SzuDate" class="text-danger small"></span>
                             </div>
