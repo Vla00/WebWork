@@ -157,6 +157,181 @@ public sealed class AloneController(
         }
     }
 
+
+    [HttpGet]
+    public async Task<IActionResult> Housing(int id, string? returnUrl, CancellationToken cancellationToken)
+    {
+        if (id <= 0) return NotFound();
+        var model = await LoadHousingAsync(id, cancellationToken);
+        if (model is null) return NotFound();
+        ViewData["Title"] = $"Жил. условия — личное дело № {id}";
+        ViewData["ReturnUrl"] = GetReturnUrl(returnUrl);
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditHousing(int id, string? returnUrl, CancellationToken cancellationToken)
+    {
+        if (id <= 0) return NotFound();
+        var model = await LoadHousingAsync(id, cancellationToken);
+        if (model is null) return NotFound();
+        model.IsEditing = true;
+        ViewData["Title"] = $"Жил. условия — личное дело № {id}";
+        ViewData["ReturnUrl"] = GetReturnUrl(returnUrl);
+        return View("Housing", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditHousing(int id, HousingViewModel model, string? returnUrl, CancellationToken cancellationToken)
+    {
+        if (id <= 0) return NotFound();
+        model.CaseNumber = id;
+        model.IsEditing = true;
+
+        if (model.WaterId.HasValue && !await _dbContext.statusWoters.AnyAsync(x => x.key_statusWoter == model.WaterId, cancellationToken))
+            ModelState.AddModelError(nameof(model.WaterId), "Выберите корректный вариант водоснабжения.");
+        if (model.StoveId.HasValue && !await _dbContext.statusPlita.AnyAsync(x => x.key_statusPlita == model.StoveId, cancellationToken))
+            ModelState.AddModelError(nameof(model.StoveId), "Выберите корректный вариант газовой плиты.");
+        if (model.SewerageId.HasValue && !await _dbContext.statusKanals.AnyAsync(x => x.key_statusKanal == model.SewerageId, cancellationToken))
+            ModelState.AddModelError(nameof(model.SewerageId), "Выберите корректный вариант канализации.");
+        if (model.HeatingId.HasValue && !await _dbContext.statusOtopls.AnyAsync(x => x.key_statusOtopl == model.HeatingId, cancellationToken))
+            ModelState.AddModelError(nameof(model.HeatingId), "Выберите корректный вариант отопления.");
+
+        if (!ModelState.IsValid)
+        {
+            await PopulateHousingLookupsAsync(model, cancellationToken);
+            ViewData["Title"] = $"Жил. условия — личное дело № {id}";
+            ViewData["ReturnUrl"] = GetReturnUrl(returnUrl);
+            return View("Housing", model);
+        }
+
+        if (!await _dbContext.alones.AnyAsync(x => x.key_alone == id, cancellationToken)) return NotFound();
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            var housingRows = await _dbContext.jilUsls.Where(x => x.fk_alone == id).ToListAsync(cancellationToken);
+            if (housingRows.Count == 0)
+            {
+                _dbContext.jilUsls.Add(new MyPrograms.Data.Entities.Alone.jilUsl
+                {
+                    fk_alone = id, countRoom = model.CountRoom, place = NullIfWhiteSpace(model.Place),
+                    fk_woter = model.WaterId, fk_plita = model.StoveId, fk_kanal = model.SewerageId, fk_otopl = model.HeatingId
+                });
+            }
+            else foreach (var row in housingRows)
+            {
+                row.countRoom = model.CountRoom;
+                row.place = NullIfWhiteSpace(model.Place);
+                row.fk_woter = model.WaterId;
+                row.fk_plita = model.StoveId;
+                row.fk_kanal = model.SewerageId;
+                row.fk_otopl = model.HeatingId;
+            }
+
+            var landRows = await _dbContext.zemelniis.Where(x => x.fk_alone == id).ToListAsync(cancellationToken);
+            if (landRows.Count == 0)
+            {
+                _dbContext.zemelniis.Add(new MyPrograms.Data.Entities.Alone.zemelnii
+                {
+                    fk_alone = id, podsobn_hoz = model.HasSubsidiaryFarm, zemeln_uch = model.HasLandPlot,
+                    place_zem = NullIfWhiteSpace(model.LandLocation), prius_uch = NullIfWhiteSpace(model.LandUse)
+                });
+            }
+            else foreach (var row in landRows)
+            {
+                row.podsobn_hoz = model.HasSubsidiaryFarm;
+                row.zemeln_uch = model.HasLandPlot;
+                row.place_zem = NullIfWhiteSpace(model.LandLocation);
+                row.prius_uch = NullIfWhiteSpace(model.LandUse);
+            }
+
+            var fireRows = await _dbContext.protivopojars.Where(x => x.fk_alone == id).ToListAsync(cancellationToken);
+            if (fireRows.Count == 0)
+            {
+                _dbContext.protivopojars.Add(new MyPrograms.Data.Entities.Alone.protivopojar
+                {
+                    fk_alone = id, API = model.ApiStatus, ApiDate = model.ApiStatus ? model.ApiDate : null,
+                    SZU = model.SzuStatus, SzuDate = model.SzuStatus ? model.SzuDate : null
+                });
+            }
+            else foreach (var row in fireRows)
+            {
+                row.API = model.ApiStatus;
+                row.ApiDate = model.ApiStatus ? model.ApiDate : null;
+                row.SZU = model.SzuStatus;
+                row.SzuDate = model.SzuStatus ? model.SzuDate : null;
+            }
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            TempData["SuccessMessage"] = "Жилищные условия успешно сохранены.";
+            return RedirectToAction(nameof(Housing), new { id, returnUrl = GetReturnUrl(returnUrl) });
+        }
+        catch (Exception exception)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogError(exception, "Ошибка сохранения жилищных условий личного дела {CaseNumber}.", id);
+            ModelState.AddModelError(string.Empty, "Не удалось сохранить жилищные условия. Изменения не были применены.");
+            await PopulateHousingLookupsAsync(model, cancellationToken);
+            ViewData["Title"] = $"Жил. условия — личное дело № {id}";
+            ViewData["ReturnUrl"] = GetReturnUrl(returnUrl);
+            return View("Housing", model);
+        }
+    }
+
+    private async Task<HousingViewModel?> LoadHousingAsync(int id, CancellationToken cancellationToken)
+    {
+        var exists = await _dbContext.alones.AsNoTracking().AnyAsync(x => x.key_alone == id, cancellationToken);
+        if (!exists) return null;
+
+        var family = await _dbContext.families.AsNoTracking().FirstOrDefaultAsync(x => x.fk_alone == id, cancellationToken);
+        var housing = await _dbContext.jilUsls.AsNoTracking().Where(x => x.fk_alone == id)
+            .Select(x => new { x.countRoom, x.place, x.fk_woter, x.fk_plita, x.fk_kanal, x.fk_otopl })
+            .FirstOrDefaultAsync(cancellationToken);
+        var land = await _dbContext.zemelniis.AsNoTracking().Where(x => x.fk_alone == id)
+            .Select(x => new { x.podsobn_hoz, x.zemeln_uch, x.place_zem, x.prius_uch })
+            .FirstOrDefaultAsync(cancellationToken);
+        var fire = await _dbContext.protivopojars.AsNoTracking().Where(x => x.fk_alone == id)
+            .Select(x => new { x.API, x.ApiDate, x.SZU, x.SzuDate })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var model = new HousingViewModel
+        {
+            CaseNumber = id,
+            PersonName = string.Join(" ", new[] { family?.family1, family?.name, family?.surname }.Where(x => !string.IsNullOrWhiteSpace(x))),
+            CountRoom = housing?.countRoom,
+            Place = housing?.place,
+            WaterId = housing?.fk_woter,
+            StoveId = housing?.fk_plita,
+            SewerageId = housing?.fk_kanal,
+            HeatingId = housing?.fk_otopl,
+            HasSubsidiaryFarm = land?.podsobn_hoz == true,
+            HasLandPlot = land?.zemeln_uch == true,
+            LandLocation = land?.place_zem,
+            LandUse = land?.prius_uch,
+            ApiStatus = fire?.API == true,
+            ApiDate = fire?.ApiDate,
+            SzuStatus = fire?.SZU == true,
+            SzuDate = fire?.SzuDate
+        };
+        await PopulateHousingLookupsAsync(model, cancellationToken);
+        return model;
+    }
+
+    private async Task PopulateHousingLookupsAsync(HousingViewModel model, CancellationToken cancellationToken)
+    {
+        model.WaterOptions = await _dbContext.statusWoters.AsNoTracking().OrderBy(x => x.statusWoter1)
+            .Select(x => new SelectListItem { Value = x.key_statusWoter.ToString(), Text = x.statusWoter1 }).ToListAsync(cancellationToken);
+        model.StoveOptions = await _dbContext.statusPlita.AsNoTracking().OrderBy(x => x.statusPlita)
+            .Select(x => new SelectListItem { Value = x.key_statusPlita.ToString(), Text = x.statusPlita }).ToListAsync(cancellationToken);
+        model.SewerageOptions = await _dbContext.statusKanals.AsNoTracking().OrderBy(x => x.statusKanal1)
+            .Select(x => new SelectListItem { Value = x.key_statusKanal.ToString(), Text = x.statusKanal1 }).ToListAsync(cancellationToken);
+        model.HeatingOptions = await _dbContext.statusOtopls.AsNoTracking().OrderBy(x => x.statusOtopl1)
+            .Select(x => new SelectListItem { Value = x.key_statusOtopl.ToString(), Text = x.statusOtopl1 }).ToListAsync(cancellationToken);
+    }
+
     [HttpGet]
     public async Task<IActionResult> Countries(int selsovetId, CancellationToken cancellationToken)
     {
