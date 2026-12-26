@@ -191,6 +191,7 @@
             const summary = document.getElementById('caseSummary');
             const summaryEmpty = summary?.querySelector('.case-summary-empty');
             const summaryContent = document.getElementById('caseSummaryContent');
+            const selectedCaseNumber = new URLSearchParams(window.location.search).get('selectedCaseNumber');
 
             function selectRow(row) {
                 if (!row || row.hidden) return;
@@ -210,7 +211,12 @@
                 closureField.hidden = !closureDate;
                 document.getElementById('summaryClosureDate').textContent = closureDate;
 
-                document.getElementById('openPersonalCard').href = '/Alone/Details/' + encodeURIComponent(row.dataset.caseNumber);
+                const returnUrl = new URL(window.location.href);
+                returnUrl.searchParams.set('selectedCaseNumber', row.dataset.caseNumber);
+
+                const personalCardUrl = new URL('/Alone/Details/' + encodeURIComponent(row.dataset.caseNumber), window.location.origin);
+                personalCardUrl.searchParams.set('returnUrl', returnUrl.pathname + returnUrl.search);
+                document.getElementById('openPersonalCard').href = personalCardUrl.pathname + personalCardUrl.search;
                 if (summaryEmpty) summaryEmpty.hidden = true;
                 if (summaryContent) summaryContent.hidden = false;
             }
@@ -394,6 +400,15 @@
             });
 
             applyFilters();
+
+            if (selectedCaseNumber) {
+                const previousSelection = Array.from(tbody.querySelectorAll('.search-result-row'))
+                    .find(row => row.dataset.caseNumber === selectedCaseNumber && !row.hidden);
+
+                if (previousSelection) {
+                    selectRow(previousSelection);
+                }
+            }
         })();
     </script>
 }
