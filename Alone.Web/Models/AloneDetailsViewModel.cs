@@ -26,7 +26,7 @@ public sealed class AloneDetailsViewModel
 
     public int SelsovetId { get; set; }
     public int CountryId { get; set; }
-    public int StreetTypeId { get; set; }
+    public int? StreetTypeId { get; set; }
 
     [StringLength(100)]
     public string? Street { get; set; }
