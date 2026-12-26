@@ -12,6 +12,7 @@ public sealed class SurveyPageViewModel
 
     [Required(ErrorMessage = "Выберите специалиста.")]
     public int? SpecialistId { get; set; }
+    public string? SpecialistSearch { get; set; }
 
     [Required(ErrorMessage = "Укажите дату обследования.")]
     [DataType(DataType.Date)]
