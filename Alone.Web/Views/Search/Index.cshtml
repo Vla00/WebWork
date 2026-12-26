@@ -191,7 +191,77 @@
             const summary = document.getElementById('caseSummary');
             const summaryEmpty = summary?.querySelector('.case-summary-empty');
             const summaryContent = document.getElementById('caseSummaryContent');
-            const selectedCaseNumber = new URLSearchParams(window.location.search).get('selectedCaseNumber');
+            const filterColumns = [3, 4, 6, 7, 8];
+            const activeFilters = new Map();
+            const filterSearchTerms = new Map();
+            const params = new URLSearchParams(window.location.search);
+
+            function readJsonParameter(name, fallback) {
+                try {
+                    const value = params.get(name);
+                    return value ? JSON.parse(value) : fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            const savedFilters = readJsonParameter('filters', {});
+            const savedFilterSearch = readJsonParameter('filterSearch', {});
+            let currentSort = {
+                column: params.has('sortColumn') ? Number(params.get('sortColumn')) : null,
+                direction: params.get('sortDirection') === 'desc' ? 'desc' : 'asc'
+            };
+
+            const getCellValue = (row, column) => {
+                const cell = row.cells[column];
+                return (cell?.dataset.sortValue ?? cell?.textContent ?? '').trim();
+            };
+
+            const displayValue = value => value === '' ? '— (пусто)' : value;
+
+            function updateAddressState() {
+                const url = new URL(window.location.href);
+
+                if (currentSort.column === null) {
+                    url.searchParams.delete('sortColumn');
+                    url.searchParams.delete('sortDirection');
+                } else {
+                    url.searchParams.set('sortColumn', String(currentSort.column));
+                    url.searchParams.set('sortDirection', currentSort.direction);
+                }
+
+                const filtersState = {};
+                filterColumns.forEach(column => {
+                    const selected = activeFilters.get(column);
+                    const allValues = [...new Set(Array.from(tbody.rows).map(row => getCellValue(row, column)))];
+                    if (!selected || selected.size === allValues.length) return;
+
+                    const selectedValues = [...selected];
+                    const excludedValues = allValues.filter(value => !selected.has(value));
+
+                    filtersState[column] = excludedValues.length <= selectedValues.length
+                        ? { mode: 'exclude', values: excludedValues }
+                        : { mode: 'include', values: selectedValues };
+                });
+
+                if (Object.keys(filtersState).length)
+                    url.searchParams.set('filters', JSON.stringify(filtersState));
+                else
+                    url.searchParams.delete('filters');
+
+                const searchState = {};
+                filterColumns.forEach(column => {
+                    const term = filterSearchTerms.get(column) || '';
+                    if (term) searchState[column] = term;
+                });
+
+                if (Object.keys(searchState).length)
+                    url.searchParams.set('filterSearch', JSON.stringify(searchState));
+                else
+                    url.searchParams.delete('filterSearch');
+
+                history.replaceState(null, '', url.pathname + url.search + url.hash);
+            }
 
             function selectRow(row) {
                 if (!row || row.hidden) return;
@@ -217,11 +287,16 @@
                 const personalCardUrl = new URL('/Alone/Details/' + encodeURIComponent(row.dataset.caseNumber), window.location.origin);
                 personalCardUrl.searchParams.set('returnUrl', returnUrl.pathname + returnUrl.search);
                 document.getElementById('openPersonalCard').href = personalCardUrl.pathname + personalCardUrl.search;
+
                 if (summaryEmpty) summaryEmpty.hidden = true;
                 if (summaryContent) summaryContent.hidden = false;
+
+                updateAddressState();
             }
 
-            tbody.querySelectorAll('.search-result-row').forEach(row => {
+            const rows = Array.from(tbody.rows);
+
+            rows.forEach(row => {
                 row.addEventListener('click', () => selectRow(row));
                 row.addEventListener('keydown', event => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -230,19 +305,8 @@
                     }
                 });
             });
-            const filterColumns = [3, 4, 6, 7, 8];
-            const activeFilters = new Map();
-            let currentSort = { column: null, direction: 'asc' };
-
-            const getCellValue = (row, column) => {
-                const cell = row.cells[column];
-                return (cell?.dataset.sortValue ?? cell?.textContent ?? '').trim();
-            };
-
-            const displayValue = value => value === '' ? '— (пусто)' : value;
 
             function applyFilters() {
-                const rows = Array.from(tbody.rows);
                 let visibleCount = 0;
 
                 rows.forEach(row => {
@@ -264,13 +328,19 @@
                 }
 
                 if (countElement) countElement.textContent = visibleCount;
+                updateAddressState();
             }
 
             function buildFilterMenu(menu, column) {
-                const values = [...new Set(Array.from(tbody.rows).map(row => getCellValue(row, column)))]
+                const values = [...new Set(rows.map(row => getCellValue(row, column)))]
                     .sort((a, b) => a.localeCompare(b, 'ru', { numeric: true, sensitivity: 'base' }));
 
-                const selected = new Set(values);
+                const saved = savedFilters[column];
+                const savedValues = new Set(Array.isArray(saved?.values) ? saved.values : []);
+                const selected = new Set(values.filter(value => {
+                    if (!saved) return true;
+                    return saved.mode === 'include' ? savedValues.has(value) : !savedValues.has(value);
+                }));
                 activeFilters.set(column, selected);
 
                 const search = document.createElement('input');
@@ -278,6 +348,8 @@
                 search.className = 'form-control form-control-sm column-filter-search';
                 search.placeholder = 'Поиск значения...';
                 search.setAttribute('aria-label', 'Поиск значения фильтра');
+                search.value = typeof savedFilterSearch[column] === 'string' ? savedFilterSearch[column] : '';
+                filterSearchTerms.set(column, search.value);
 
                 const actions = document.createElement('div');
                 actions.className = 'column-filter-actions';
@@ -296,7 +368,6 @@
 
                 const list = document.createElement('div');
                 list.className = 'column-filter-options';
-
                 const checkboxes = [];
 
                 values.forEach(value => {
@@ -306,7 +377,7 @@
                     const checkbox = document.createElement('input');
                     checkbox.type = 'checkbox';
                     checkbox.className = 'form-check-input';
-                    checkbox.checked = true;
+                    checkbox.checked = selected.has(value);
                     checkbox.addEventListener('change', () => {
                         if (checkbox.checked) selected.add(value);
                         else selected.delete(value);
@@ -315,18 +386,22 @@
 
                     const text = document.createElement('span');
                     text.textContent = displayValue(value);
-
                     label.append(checkbox, text);
                     list.append(label);
                     checkboxes.push({ label, checkbox, value });
                 });
 
-                search.addEventListener('input', () => {
+                function applySearchTerm() {
                     const term = search.value.trim().toLocaleLowerCase('ru');
                     checkboxes.forEach(item => {
                         item.label.hidden = !displayValue(item.value).toLocaleLowerCase('ru').includes(term);
                     });
-                });
+                    filterSearchTerms.set(column, search.value);
+                    updateAddressState();
+                }
+
+                search.addEventListener('input', applySearchTerm);
+                applySearchTerm();
 
                 selectAll.addEventListener('click', () => {
                     checkboxes.forEach(item => {
@@ -355,60 +430,70 @@
                 buildFilterMenu(menu, Number(menu.dataset.filterColumn));
             });
 
+            function sortRows(column, direction, updateState = true) {
+                const header = table.tHead.rows[0].cells[column];
+                const type = header.dataset.sortType || 'text';
+
+                rows.sort((a, b) => {
+                    const first = getCellValue(a, column);
+                    const second = getCellValue(b, column);
+
+                    if (!first && second) return 1;
+                    if (first && !second) return -1;
+
+                    let comparison = 0;
+                    if (type === 'number') {
+                        comparison = Number(first || 0) - Number(second || 0);
+                    } else if (type === 'date') {
+                        comparison = first.localeCompare(second);
+                    } else {
+                        comparison = first.localeCompare(second, 'ru', { numeric: true, sensitivity: 'base' });
+                    }
+
+                    return direction === 'asc' ? comparison : -comparison;
+                });
+
+                rows.forEach(row => tbody.appendChild(row));
+                table.querySelectorAll('.sort-indicator').forEach(indicator => indicator.textContent = '');
+
+                const button = table.querySelector(`.sort-trigger[data-sort-column="${column}"]`);
+                const indicator = button?.querySelector('.sort-indicator');
+                if (indicator) indicator.textContent = direction === 'asc' ? ' ▲' : ' ▼';
+
+                if (updateState) updateAddressState();
+            }
+
             table.querySelectorAll('.sort-trigger').forEach(button => {
                 button.addEventListener('click', () => {
                     const column = Number(button.dataset.sortColumn);
-                    const header = table.tHead.rows[0].cells[column];
-                    const type = header.dataset.sortType || 'text';
-
                     if (currentSort.column === column) {
                         currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
                     } else {
                         currentSort = { column, direction: 'asc' };
                     }
 
-                    const direction = currentSort.direction;
-                    const rows = Array.from(tbody.rows);
-
-                    rows.sort((a, b) => {
-                        const first = getCellValue(a, column);
-                        const second = getCellValue(b, column);
-                        let comparison = 0;
-
-                        if (!first && second) return 1;
-                        if (first && !second) return -1;
-
-                        if (type === 'number') {
-                            comparison = Number(first || 0) - Number(second || 0);
-                        } else if (type === 'date') {
-                            comparison = first.localeCompare(second);
-                        } else {
-                            comparison = first.localeCompare(second, 'ru', { numeric: true, sensitivity: 'base' });
-                        }
-
-                        return direction === 'asc' ? comparison : -comparison;
-                    });
-
-                    rows.forEach(row => tbody.appendChild(row));
-
-                    table.querySelectorAll('.sort-indicator').forEach(indicator => indicator.textContent = '');
-                    const indicator = button.querySelector('.sort-indicator');
-                    if (indicator) indicator.textContent = direction === 'asc' ? ' ▲' : ' ▼';
-
+                    sortRows(column, currentSort.direction);
                     applyFilters();
                 });
             });
 
+            if (Number.isInteger(currentSort.column) &&
+                currentSort.column >= 0 &&
+                currentSort.column < table.tHead.rows[0].cells.length) {
+                sortRows(currentSort.column, currentSort.direction, false);
+            }
+
             applyFilters();
 
+            const selectedCaseNumber = params.get('selectedCaseNumber');
             if (selectedCaseNumber) {
-                const previousSelection = Array.from(tbody.querySelectorAll('.search-result-row'))
-                    .find(row => row.dataset.caseNumber === selectedCaseNumber && !row.hidden);
+                const previousSelection = rows.find(row =>
+                    row.dataset.caseNumber === selectedCaseNumber && !row.hidden);
 
-                if (previousSelection) {
-                    selectRow(previousSelection);
-                }
+                if (previousSelection) selectRow(previousSelection);
             }
+
+            updateAddressState();
         })();
     </script>
 }
