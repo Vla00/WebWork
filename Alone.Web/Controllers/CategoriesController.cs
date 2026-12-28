@@ -142,6 +142,14 @@ public sealed class CategoriesController(
         }
         catch (Exception exception)
         {
+            try
+            {
+                await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
+            }
+            catch (Exception resetException)
+            {
+                _logger.LogError(resetException, "Не удалось сбросить контекст обхода триггеров категорий.");
+            }
             await transaction.RollbackAsync(cancellationToken);
             _logger.LogError(exception, "Ошибка изменения категории {Category} для дела {CaseNumber}.", categoryName, id);
             TempData["ErrorMessage"] = "Не удалось изменить категорию.";
@@ -198,6 +206,14 @@ public sealed class CategoriesController(
         }
         catch (Exception exception)
         {
+            try
+            {
+                await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
+            }
+            catch (Exception resetException)
+            {
+                _logger.LogError(resetException, "Не удалось сбросить контекст обхода триггеров категорий.");
+            }
             await transaction.RollbackAsync(cancellationToken);
             _logger.LogError(exception, "Ошибка изменения группы инвалидности для дела {CaseNumber}.", id);
             TempData["ErrorMessage"] = "Не удалось изменить группу инвалидности.";
@@ -250,6 +266,14 @@ public sealed class CategoriesController(
         }
         catch (Exception exception)
         {
+            try
+            {
+                await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
+            }
+            catch (Exception resetException)
+            {
+                _logger.LogError(resetException, "Не удалось сбросить контекст обхода триггеров категорий.");
+            }
             await transaction.RollbackAsync(cancellationToken);
             _logger.LogError(exception, "Ошибка сохранения категории ВИ для дела {CaseNumber}.", id);
             TempData["ErrorMessage"] = "Не удалось сохранить категорию «ВИ».";
@@ -294,6 +318,14 @@ public sealed class CategoriesController(
         }
         catch (Exception exception)
         {
+            try
+            {
+                await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
+            }
+            catch (Exception resetException)
+            {
+                _logger.LogError(resetException, "Не удалось сбросить контекст обхода триггеров категорий.");
+            }
             await transaction.RollbackAsync(cancellationToken);
             _logger.LogError(exception, "Ошибка удаления категории ВИ для дела {CaseNumber}.", id);
             TempData["ErrorMessage"] = "Не удалось удалить категорию «ВИ».";
