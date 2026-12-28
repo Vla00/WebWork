@@ -16,26 +16,29 @@ public static class CategoryRules
             MidpointRounding.AwayFromZero);
     }
 
-    // Автоматические возрастные категории старой программы применялись
-    // при создании нового дела, а не при каждом открытии существующего.
+    // В старой форме возрастная категория назначалась независимо от наличия даты пенсии.
     public static IReadOnlyList<string> GetInitialPensionCategories(
         DateOnly? pensionDate,
         decimal age)
     {
-        if (!pensionDate.HasValue)
+        var result = new List<string>
         {
-            return ["Не пенсионер"];
-        }
+            pensionDate.HasValue ? "Пенсионер" : "Не пенсионер"
+        };
 
         if (age < 70m)
         {
-            return ["Пенсионер", "Пенсионер ...-69 лет"];
+            if (pensionDate.HasValue)
+                result.Add("Пенсионер ...-69 лет");
+
+            return result;
         }
 
-        if (age < 80m) return ["Пенсионер", "Пенсионер 70-79 лет"];
-        if (age < 90m) return ["Пенсионер", "Пенсионер 80-89 лет"];
-        if (age < 100m) return ["Пенсионер", "Пенсионер 90-99 лет"];
+        if (age < 80m) result.Add("Пенсионер 70-79 лет");
+        else if (age < 90m) result.Add("Пенсионер 80-89 лет");
+        else if (age < 100m) result.Add("Пенсионер 90-99 лет");
+        else result.Add("Пенсионер 100-... лет");
 
-        return ["Пенсионер", "Пенсионер 100-... лет"];
+        return result;
     }
 }
