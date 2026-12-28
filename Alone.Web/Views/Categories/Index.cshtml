@@ -101,14 +101,14 @@
                                 <div class="fw-medium mb-1">ВИ</div>
                                 <form asp-action="SetVi" asp-route-id="@Model.CaseNumber" method="post" class="d-flex flex-wrap gap-2">
                                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                    <select class="form-select form-select-sm flex-grow-1" name="country" required disabled="@(Model.ViCategory is not null)">
+                                    <select class="form-select form-select-sm flex-grow-1" name="country" required>
                                         <option value="">Выберите страну</option>
                                         @foreach (var option in Model.ViOptions)
                                         {
                                             <option value="@option" selected="@(Model.ViCategory == $"ВИ {option}")">@option</option>
                                         }
                                     </select>
-                                    <button type="submit" class="btn btn-outline-primary btn-sm" disabled="@(Model.ViCategory is not null)">Добавить</button>
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Сохранить</button>
                                 </form>
                                 @if (Model.ViCategory is not null)
                                 {
