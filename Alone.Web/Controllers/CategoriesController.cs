@@ -114,6 +114,15 @@ public sealed class CategoriesController(
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+            await SetCategoryTriggerBypassAsync(true, cancellationToken);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+        try
+        {
             if (selected)
             {
                 if (!exists)
@@ -125,6 +134,7 @@ public sealed class CategoriesController(
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
             await transaction.CommitAsync(cancellationToken);
             TempData["SuccessMessage"] = selected
                 ? "Категория добавлена."
@@ -155,6 +165,15 @@ public sealed class CategoriesController(
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+            await SetCategoryTriggerBypassAsync(true, cancellationToken);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+        try
+        {
             var current = await _dbContext.categories
                 .Where(x => x.fk_alone == id && DisabilityGroups.Contains(x.category1))
                 .ToListAsync(cancellationToken);
@@ -171,6 +190,7 @@ public sealed class CategoriesController(
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
             await transaction.CommitAsync(cancellationToken);
             TempData["SuccessMessage"] = string.IsNullOrWhiteSpace(categoryName)
                 ? "Группа инвалидности снята."
@@ -204,6 +224,15 @@ public sealed class CategoriesController(
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+            await SetCategoryTriggerBypassAsync(true, cancellationToken);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+        try
+        {
             var oldValues = await _dbContext.categories
                 .Where(x => x.fk_alone == id && x.category1.StartsWith("ВИ "))
                 .ToListAsync(cancellationToken);
@@ -215,6 +244,7 @@ public sealed class CategoriesController(
                 await AddCategoryAsync(record, newValue, cancellationToken);
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
             await transaction.CommitAsync(cancellationToken);
             TempData["SuccessMessage"] = "Категория «ВИ» сохранена.";
         }
@@ -239,6 +269,15 @@ public sealed class CategoriesController(
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+            await SetCategoryTriggerBypassAsync(true, cancellationToken);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
+        try
+        {
             var values = await _dbContext.categories
                 .Where(x => x.fk_alone == id && x.category1.StartsWith("ВИ "))
                 .Select(x => x.category1)
@@ -249,6 +288,7 @@ public sealed class CategoriesController(
                 await DeleteCategoryAsync(record, value, cancellationToken);
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await SetCategoryTriggerBypassAsync(false, CancellationToken.None);
             await transaction.CommitAsync(cancellationToken);
             TempData["SuccessMessage"] = "Категория «ВИ» удалена.";
         }
@@ -411,6 +451,13 @@ public sealed class CategoriesController(
         }
 
         AddHistory(record.key_alone, "Удаление категории", categoryName);
+    }
+
+    private async Task SetCategoryTriggerBypassAsync(bool enabled, CancellationToken cancellationToken)
+    {
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"EXEC sys.sp_set_session_context @key=N'AloneWebCategoryHandled', @value={(enabled ? 1 : 0)}",
+            cancellationToken);
     }
 
     private int GetCurrentUserId()
