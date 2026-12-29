@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MyPrograms.Data.Database.Alone;
 using System.Security.Claims;
 
 namespace Alone.Web.Controllers;
@@ -12,19 +14,24 @@ namespace Alone.Web.Controllers;
 public class AccountController : Controller
 {
     private readonly IAloneAuthenticationService _authenticationService;
+    private readonly AloneDbContext _dbContext;
 
-    public AccountController(IAloneAuthenticationService authenticationService)
+    public AccountController(
+        IAloneAuthenticationService authenticationService,
+        AloneDbContext dbContext)
     {
         _authenticationService = authenticationService;
+        _dbContext = dbContext;
     }
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null, CancellationToken cancellationToken = default)
     {
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Home");
 
         ViewData["ReturnUrl"] = returnUrl;
+        await SetDatabaseStatusAsync(cancellationToken);
         return View(new LoginViewModel());
     }
 
@@ -33,6 +40,13 @@ public class AccountController : Controller
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null, CancellationToken cancellationToken = default)
     {
         ViewData["ReturnUrl"] = returnUrl;
+        await SetDatabaseStatusAsync(cancellationToken);
+
+        if (ViewData["DatabaseAvailable"] is not true)
+        {
+            ModelState.AddModelError(string.Empty, "Нет подключения к базе данных. Вход временно недоступен.");
+            return View(model);
+        }
 
         if (!ModelState.IsValid)
             return View(model);
@@ -71,6 +85,22 @@ public class AccountController : Controller
             return Redirect(returnUrl);
 
         return RedirectToAction("Index", "Home");
+    }
+
+    private async Task SetDatabaseStatusAsync(CancellationToken cancellationToken)
+    {
+        var isAvailable = false;
+
+        try
+        {
+            isAvailable = await _dbContext.Database.CanConnectAsync(cancellationToken);
+        }
+        catch
+        {
+            // Ошибка подключения отображается как недоступность БД.
+        }
+
+        ViewData["DatabaseAvailable"] = isAvailable;
     }
 
     [HttpPost]
