@@ -8,6 +8,7 @@ public sealed class HousingViewModel
     public int CaseNumber { get; set; }
     public string? PersonName { get; set; }
     public bool IsEditing { get; set; }
+    public bool IsClosed { get; set; }
 
     [Range(0, 100, ErrorMessage = "Количество комнат должно быть от 0 до 100.")]
     public int? CountRoom { get; set; } = 0;
