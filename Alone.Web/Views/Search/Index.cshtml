@@ -96,8 +96,8 @@
                     var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
                     <div class="d-flex justify-content-between align-items-center mt-3"><span class="text-muted small">Страница @Model.Page из @totalPages · по 50 записей</span>
                         <nav><ul class="pagination pagination-sm mb-0">
-                            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page - 1)" data-page="@(Model.Page - 1)">Назад</a></li>
-                            <li class="page-item @(Model.Page >= totalPages ? "disabled" : "")"><a class="page-link" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page + 1)" data-page="@(Model.Page + 1)">Далее</a></li>
+                            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link general-list-page" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page - 1)" data-page="@(Model.Page - 1)">Назад</a></li>
+                            <li class="page-item @(Model.Page >= totalPages ? "disabled" : "")"><a class="page-link general-list-page" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page + 1)" data-page="@(Model.Page + 1)">Далее</a></li>
                         </ul></nav>
                     </div>
                 }
