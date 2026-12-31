@@ -37,6 +37,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             model.ToDate = to;
 
             model.SortDirection = string.Equals(model.SortDirection, "asc", StringComparison.OrdinalIgnoreCase) ? "asc" : "desc";
+            model.SortColumn ??= type == "SurveyList" ? 6 : 5;
 
             if (type == "SurveyList")
             {
