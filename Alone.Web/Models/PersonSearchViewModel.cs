@@ -40,6 +40,9 @@ public sealed class SurveyListRowViewModel
     public string? Selsovet { get; set; }
     public string? Country { get; set; }
     public string? Address { get; set; }
+    public DateOnly? BirthDate { get; set; }
+    public DateOnly? ClosureDate { get; set; }
+    public bool IsClosed { get; set; }
     public string? Specialist { get; set; }
     public DateOnly Date { get; set; }
     public string? Result { get; set; }
@@ -52,6 +55,9 @@ public sealed class HelpListRowViewModel
     public string? Selsovet { get; set; }
     public string? Country { get; set; }
     public string? Address { get; set; }
+    public DateOnly? BirthDate { get; set; }
+    public DateOnly? ClosureDate { get; set; }
+    public bool IsClosed { get; set; }
     public DateOnly Date { get; set; }
     public string? HelpType { get; set; }
     public string? AdditionalInfo { get; set; }
