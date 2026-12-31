@@ -41,10 +41,10 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             if (type == "SurveyList")
             {
                 var query = BuildSurveyQuery(from, to);
-                model.CouncilOptions = await query.Select(x => x.Selsovet).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.CountryOptions = await query.Select(x => x.Country).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.SpecialistOptions = await query.Select(x => x.Specialist).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.ResultOptions = await query.Select(x => x.Result).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.CouncilOptions = await query.Select(x => x.Selsovet!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.CountryOptions = await query.Select(x => x.Country!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.SpecialistOptions = await query.Select(x => x.Specialist!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.ResultOptions = await query.Select(x => x.Result!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
 
                 if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
                 if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
@@ -70,9 +70,9 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             else
             {
                 var query = BuildHelpQuery(from, to);
-                model.CouncilOptions = await query.Select(x => x.Selsovet).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.CountryOptions = await query.Select(x => x.Country).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.HelpTypeOptions = await query.Select(x => x.HelpType).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.CouncilOptions = await query.Select(x => x.Selsovet!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.CountryOptions = await query.Select(x => x.Country!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.HelpTypeOptions = await query.Select(x => x.HelpType!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
 
                 if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
                 if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
