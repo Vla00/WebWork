@@ -170,6 +170,12 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
                 (address.house.HasValue ? " д." + address.house.Value : "") +
                 (address.housing != null ? " корп." + address.housing : "") +
                 (address.apartment.HasValue ? " кв." + address.apartment.Value : ""),
+            BirthDate = person.date_ro,
+            ClosureDate = person.closes == true
+                ? _dbContext.zakrities.Where(z => z.fk_alone == (int?)person.key_alone)
+                    .Select(z => (DateOnly?)z.date_zak).Max()
+                : null,
+            IsClosed = person.closes == true,
             Specialist = specialist.fio,
             Date = survey.date_obsl,
             Result = survey.result
@@ -199,6 +205,12 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
                 (address.house.HasValue ? " д." + address.house.Value : "") +
                 (address.housing != null ? " корп." + address.housing : "") +
                 (address.apartment.HasValue ? " кв." + address.apartment.Value : ""),
+            BirthDate = person.date_ro,
+            ClosureDate = person.closes == true
+                ? _dbContext.zakrities.Where(z => z.fk_alone == (int?)person.key_alone)
+                    .Select(z => (DateOnly?)z.date_zak).Max()
+                : null,
+            IsClosed = person.closes == true,
             Date = help.dateHelp,
             HelpType = helpType.typeHelp1,
             AdditionalInfo = help.dop
