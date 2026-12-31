@@ -444,7 +444,7 @@ public sealed class AloneController(
 
         model.StreetTypeOptions = await _dbContext.every_sets
             .AsNoTracking()
-            .Where(x => x.tabl == "v_international" && x.name != null)
+            .Where(x => x.tabl == null && x.name != null)
             .OrderBy(x => x.name)
             .Select(x => new SelectListItem
             {
