@@ -7,6 +7,10 @@
         "SurveyList" => "Список обследований",
         "HelpList" => "Список помощи",
         "Advanced" => "Детальный поиск",
+        "NoIdentAll" => "Неподтвержденные граждане",
+        "NoIdentPens" => "Неподтвержденные данные с категорией «Пенсионер»",
+        "GetUznik" => "Узники",
+        "GetGissz" => "Отсутствуют в программе",
         _ => "Поиск по ФИО"
     };
 }
@@ -137,6 +141,65 @@
                 <a class="btn btn-primary w-100 mt-3" id="openPersonalCard" href="#">Зайти в личную карточку</a>
             </div>
           </aside>
+        </div>
+    }
+
+    else if (searchType is "NoIdentAll" or "NoIdentPens" or "GetUznik" or "GetGissz")
+    {
+        var isGissz = searchType == "GetGissz";
+        var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
+        <div class="workspace-card">
+            <div class="workspace-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h1 class="h5 mb-1">@ViewData["Title"]</h1>
+                    <div class="text-muted small">Найдено записей: @Model.TotalCount.</div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 p-3 border-bottom">
+                <form method="get" asp-controller="Search" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-end">
+                    <input type="hidden" name="type" value="@searchType" />
+                    <div><label class="form-label small mb-1">Сельсовет</label><select class="form-select form-select-sm" name="PreparedFilterCouncil"><option value="">Все</option>@foreach (var value in Model.PreparedCouncilOptions) { <option value="@value" selected="@(Model.PreparedFilterCouncil == value)">@value</option> }</select></div>
+                    <div><label class="form-label small mb-1">Населённый пункт</label><select class="form-select form-select-sm" name="PreparedFilterCountry"><option value="">Все</option>@foreach (var value in Model.PreparedCountryOptions) { <option value="@value" selected="@(Model.PreparedFilterCountry == value)">@value</option> }</select></div>
+                    <button class="btn btn-primary btn-sm" type="submit">Применить</button>
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="Search" asp-action="Index" asp-route-type="@searchType">Сбросить</a>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table id="generalListResultsTable" class="table table-hover table-bordered align-middle">
+                    <thead><tr>
+                        @if (!isGissz) { <th><a class="text-reset text-decoration-none" asp-route-type="@searchType" asp-route-sortColumn="0" asp-route-sortDirection="@(Model.SortColumn == 0 && Model.SortDirection == "asc" ? "desc" : "asc")">№ дела</a></th> }
+                        <th><a class="text-reset text-decoration-none" asp-route-type="@searchType" asp-route-sortColumn="1" asp-route-sortDirection="@(Model.SortColumn == 1 && Model.SortDirection == "asc" ? "desc" : "asc")">ФИО</a></th>
+                        <th><a class="text-reset text-decoration-none" asp-route-type="@searchType" asp-route-sortColumn="2" asp-route-sortDirection="@(Model.SortColumn == 2 && Model.SortDirection == "asc" ? "desc" : "asc")">Дата рождения</a></th>
+                        @if (!isGissz) { <th><a class="text-reset text-decoration-none" asp-route-type="@searchType" asp-route-sortColumn="3" asp-route-sortDirection="@(Model.SortColumn == 3 && Model.SortDirection == "asc" ? "desc" : "asc")">С/С</a></th> }
+                        <th><a class="text-reset text-decoration-none" asp-route-type="@searchType" asp-route-sortColumn="4" asp-route-sortDirection="@(Model.SortColumn == 4 && Model.SortDirection == "asc" ? "desc" : "asc")">Нас. пункт</a></th>
+                        <th><a class="text-reset text-decoration-none" asp-route-type="@searchType" asp-route-sortColumn="5" asp-route-sortDirection="@(Model.SortColumn == 5 && Model.SortDirection == "asc" ? "desc" : "asc")">Адрес</a></th>
+                        @if (isGissz) { <th><a class="text-reset text-decoration-none" asp-route-type="@searchType" asp-route-sortColumn="6" asp-route-sortDirection="@(Model.SortColumn == 6 && Model.SortDirection == "asc" ? "desc" : "asc")">Дата пенсии</a></th> }
+                    </tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.PreparedSelectionResults)
+                    {
+                        <tr>
+                            @if (!isGissz) { <td class="text-nowrap fw-semibold">@item.CaseId</td> }
+                            <td>@item.FullName</td><td>@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                            @if (!isGissz) { <td>@item.Selsovet</td> }
+                            <td>@item.Country</td><td>@item.Address</td>
+                            @if (isGissz) { <td>@(item.PensionDate?.ToString("dd.MM.yyyy") ?? "—")</td> }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.TotalCount == 0) { <div class="text-muted text-center py-4">Записи не найдены.</div> }
+            else if (totalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center p-3">
+                    <span class="text-muted small">Страница @Model.Page из @totalPages · по 50 записей</span>
+                    <nav><ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-route-type="@searchType" asp-route-page="@(Model.Page - 1)" asp-route-sortColumn="@Model.SortColumn" asp-route-sortDirection="@Model.SortDirection" asp-route-PreparedFilterCouncil="@Model.PreparedFilterCouncil" asp-route-PreparedFilterCountry="@Model.PreparedFilterCountry">Назад</a></li>
+                        <li class="page-item @(Model.Page >= totalPages ? "disabled" : "")"><a class="page-link" asp-route-type="@searchType" asp-route-page="@(Model.Page + 1)" asp-route-sortColumn="@Model.SortColumn" asp-route-sortDirection="@Model.SortDirection" asp-route-PreparedFilterCouncil="@Model.PreparedFilterCouncil" asp-route-PreparedFilterCountry="@Model.PreparedFilterCountry">Далее</a></li>
+                    </ul></nav>
+                </div>
+            }
         </div>
     }
     else if (searchType == "ByName" && Model.Results.Count > 0)
