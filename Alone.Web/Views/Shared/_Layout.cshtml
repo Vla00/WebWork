@@ -1,6 +1,8 @@
 @{
     var isLoginPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Account";
     var isSearchSection = ViewContext.RouteData.Values["controller"]?.ToString() == "Search";
+    var isGeneralListsSection = ViewContext.RouteData.Values["controller"]?.ToString() == "GeneralLists";
+    var currentGeneralList = ViewContext.RouteData.Values["action"]?.ToString();
     var searchType = Context.Request.Query["type"].ToString();
     if (string.IsNullOrWhiteSpace(searchType)) searchType = "ByName";
 }
@@ -52,6 +54,24 @@ else
                            asp-controller="Search" asp-action="Index" asp-route-type="ByName">По ФИО</a>
                         <a class="sidebar-sublink @(searchType == "Advanced" ? "active" : "")"
                            asp-controller="Search" asp-action="Index" asp-route-type="Advanced">Детальный</a>
+                    </div>
+                </div>
+                <button class="sidebar-link sidebar-link-parent @(isGeneralListsSection ? "active" : "")"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#generalListsMenu"
+                        aria-expanded="@(isGeneralListsSection ? "true" : "false")"
+                        aria-controls="generalListsMenu">
+                    <span class="sidebar-link-icon">☷</span>
+                    <span>Меню</span>
+                    <span class="sidebar-chevron">⌄</span>
+                </button>
+                <div class="collapse @(isGeneralListsSection ? "show" : "")" id="generalListsMenu">
+                    <div class="sidebar-submenu">
+                        <a class="sidebar-sublink @(currentGeneralList == "Surveys" ? "active" : "")"
+                           asp-controller="GeneralLists" asp-action="Surveys">Список обследований</a>
+                        <a class="sidebar-sublink @(currentGeneralList == "Helps" ? "active" : "")"
+                           asp-controller="GeneralLists" asp-action="Helps">Список помощи</a>
                     </div>
                 </div>
                 @if (isSearchSection)
