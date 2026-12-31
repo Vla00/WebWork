@@ -40,6 +40,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             {
                 var query = BuildSurveyQuery(from, to);
                 model.TotalCount = await query.CountAsync(cancellationToken);
+                model.Page = Math.Min(model.Page, Math.Max(1, (int)Math.Ceiling(model.TotalCount / (double)PageSize)));
                 model.SurveyResults = await query
                     .OrderByDescending(x => x.Date).ThenBy(x => x.CaseId)
                     .Skip((model.Page - 1) * PageSize).Take(PageSize)
@@ -49,6 +50,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             {
                 var query = BuildHelpQuery(from, to);
                 model.TotalCount = await query.CountAsync(cancellationToken);
+                model.Page = Math.Min(model.Page, Math.Max(1, (int)Math.Ceiling(model.TotalCount / (double)PageSize)));
                 model.HelpResults = await query
                     .OrderByDescending(x => x.Date).ThenBy(x => x.CaseId)
                     .Skip((model.Page - 1) * PageSize).Take(PageSize)
