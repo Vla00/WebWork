@@ -39,6 +39,11 @@ else
                     <div class="sidebar-submenu">
                         <a class="sidebar-sublink @(searchType == "ByName" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="ByName">По ФИО</a>
                         <a class="sidebar-sublink @(searchType == "Advanced" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="Advanced">Детальный</a>
+                        <div class="sidebar-submenu-caption">Готовая выборка</div>
+                        <a class="sidebar-sublink @(searchType == "NoIdentAll" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="NoIdentAll">Неподтвержденные граждане</a>
+                        <a class="sidebar-sublink @(searchType == "NoIdentPens" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="NoIdentPens">Неподтвержденные данные с категорией «Пенсионер»</a>
+                        <a class="sidebar-sublink @(searchType == "GetUznik" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="GetUznik">Узники</a>
+                        <a class="sidebar-sublink @(searchType == "GetGissz" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="GetGissz">Отсутствуют в программе</a>
                     </div>
                 </div>
                 <button class="sidebar-link sidebar-link-parent @(searchType is "SurveyList" or "HelpList" ? "active" : "")" type="button"
