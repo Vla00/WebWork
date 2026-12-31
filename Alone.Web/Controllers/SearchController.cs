@@ -165,7 +165,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             Address = streetType.name == null || address.street == null
                 ? null
                 : streetType.name + " " + address.street +
-                (address.house.HasValue ? " д." + address.house.Value : ""),
+                (address.house.HasValue ? " д." + address.house.Value : "") +
                 (address.housing != null ? " корп." + address.housing : "") +
                 (address.apartment.HasValue ? " кв." + address.apartment.Value : ""),
             Specialist = specialist.fio,
