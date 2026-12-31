@@ -59,6 +59,10 @@ public sealed class AloneController(
 
         model.CaseNumber = id;
         model.IsEditing = true;
+        model.IsClosed = await _dbContext.alones.AsNoTracking()
+            .Where(x => x.key_alone == id)
+            .Select(x => x.closes == true)
+            .FirstOrDefaultAsync(cancellationToken);
 
         // Проверяем, что населённый пункт действительно относится к выбранному сельсовету.
         var country = await _dbContext.countries
@@ -283,8 +287,11 @@ public sealed class AloneController(
 
     private async Task<HousingViewModel?> LoadHousingAsync(int id, CancellationToken cancellationToken)
     {
-        var exists = await _dbContext.alones.AsNoTracking().AnyAsync(x => x.key_alone == id, cancellationToken);
-        if (!exists) return null;
+        var person = await _dbContext.alones.AsNoTracking()
+            .Where(x => x.key_alone == id)
+            .Select(x => new { x.closes })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (person is null) return null;
 
         var family = await _dbContext.families.AsNoTracking().FirstOrDefaultAsync(x => x.fk_alone == id, cancellationToken);
         var housing = await _dbContext.jilUsls.AsNoTracking().Where(x => x.fk_alone == id)
@@ -300,6 +307,7 @@ public sealed class AloneController(
         var model = new HousingViewModel
         {
             CaseNumber = id,
+            IsClosed = person.closes == true,
             PersonName = string.Join(" ", new[] { family?.family1, family?.name, family?.surname }.Where(x => !string.IsNullOrWhiteSpace(x))),
             CountRoom = housing?.countRoom,
             Place = housing?.place,

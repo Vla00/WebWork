@@ -6,16 +6,14 @@
         .FirstOrDefault(x => x.IsDisabilityGroup && x.IsSelected)?.Name;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div>
-        <h2 class="h4 mb-1">Категории</h2>
-        <div class="text-muted small">Личное дело № @Model.CaseNumber</div>
-    </div>
-    <div class="d-flex gap-2">
-        <a asp-controller="Alone" asp-action="Details" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl" class="btn btn-outline-secondary btn-sm">Личное дело</a>
-        <a href="@returnUrl" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>К поиску</a>
-    </div>
-</div>
+@await Html.PartialAsync("_CaseHeader", new Alone.Web.Models.CaseHeaderViewModel
+{
+    CaseNumber = Model.CaseNumber,
+    IsClosed = Model.CloseDate.HasValue,
+    ReturnUrl = returnUrl,
+    ShowCaseButton = true
+})
+<div class="mb-3"></div>
 
 <ul class="nav nav-tabs mb-3">
     <li class="nav-item"><a class="nav-link" asp-controller="Alone" asp-action="Details" asp-route-id="@Model.CaseNumber" asp-route-returnUrl="@returnUrl">Сведения</a></li>

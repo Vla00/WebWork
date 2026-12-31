@@ -310,7 +310,7 @@ public sealed class FamilyMembersController(
     {
         var person = await _dbContext.alones.AsNoTracking()
             .Where(x => x.key_alone == id)
-            .Select(x => new { x.key_alone, x.dopKinder })
+            .Select(x => new { x.key_alone, x.dopKinder, x.closes })
             .FirstOrDefaultAsync(cancellationToken);
         if (person is null) return null;
 
@@ -327,6 +327,7 @@ public sealed class FamilyMembersController(
         return new FamilyMembersViewModel
         {
             CaseNumber = id,
+            IsClosed = person.closes == true,
             PersonName = string.Join(" ", new[] { family?.family1, family?.name, family?.surname }.Where(x => !string.IsNullOrWhiteSpace(x))),
             ReturnUrl = SafeReturnUrl(returnUrl),
             OtherChildrenInfo = person.dopKinder,

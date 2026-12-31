@@ -1,20 +1,19 @@
 @model Alone.Web.Models.HousingViewModel
 
 @{
-    ViewData["Title"] = $"Жил. условия — личное дело № {Model.CaseNumber}";
+    ViewData["Title"] = $"Личное дело № {Model.CaseNumber}";
     var returnUrl = ViewData["ReturnUrl"]?.ToString() ?? Url.Action("Index", "Search", new { type = "ByName" });
 }
 
 <div class="workspace-card">
-    <div class="workspace-card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-            <h1 class="h5 mb-1">Личное дело № @Model.CaseNumber</h1>
-            <div class="text-muted small">@Model.PersonName</div>
-        </div>
-        <a href="@returnUrl" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>Вернуться к поиску
-        </a>
-    </div>
+    @await Html.PartialAsync("_CaseHeader", new Alone.Web.Models.CaseHeaderViewModel
+{
+    CaseNumber = Model.CaseNumber,
+    PersonName = Model.PersonName,
+    IsClosed = Model.IsClosed,
+    ReturnUrl = returnUrl,
+    ShowCaseButton = true
+})
 
     <div class="workspace-card-body">
         @if (TempData["SuccessMessage"] is string successMessage)
