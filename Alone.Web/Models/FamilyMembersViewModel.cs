@@ -6,6 +6,7 @@ public sealed class FamilyMembersViewModel
 {
     public int CaseNumber { get; set; }
     public string PersonName { get; set; } = "";
+    public bool IsClosed { get; set; }
     public string? ReturnUrl { get; set; }
 
     public PartnerViewModel Partner { get; set; } = new();
