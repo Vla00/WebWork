@@ -1,8 +1,6 @@
 @{
     var isLoginPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Account";
     var isSearchSection = ViewContext.RouteData.Values["controller"]?.ToString() == "Search";
-    var isGeneralListsSection = ViewContext.RouteData.Values["controller"]?.ToString() == "GeneralLists";
-    var currentGeneralList = ViewContext.RouteData.Values["action"]?.ToString();
     var searchType = Context.Request.Query["type"].ToString();
     if (string.IsNullOrWhiteSpace(searchType)) searchType = "ByName";
 }
@@ -20,9 +18,7 @@
 <body>
 @if (isLoginPage)
 {
-    <main role="main" class="login-page">
-        @RenderBody()
-    </main>
+    <main role="main" class="login-page">@RenderBody()</main>
 }
 else
 {
@@ -30,48 +26,30 @@ else
         <aside class="app-sidebar">
             <a class="app-brand" asp-controller="Home" asp-action="Index">
                 <span class="app-brand-icon">У</span>
-                <span>
-                    <strong>Учет граждан</strong>
-                    <small>Информационная система</small>
-                </span>
+                <span><strong>Учет граждан</strong><small>Информационная система</small></span>
             </a>
-
             <div class="sidebar-caption">РАБОЧИЕ РАЗДЕЛЫ</div>
             <nav class="sidebar-nav">
-                <button class="sidebar-link sidebar-link-parent @(isSearchSection ? "active" : "")"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#searchMenu"
-                        aria-expanded="@(isSearchSection ? "true" : "false")"
-                        aria-controls="searchMenu">
-                    <span class="sidebar-link-icon">⌕</span>
-                    <span>Поиск</span>
-                    <span class="sidebar-chevron">⌄</span>
+                <button class="sidebar-link sidebar-link-parent @(isSearchSection ? "active" : "")" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#searchMenu"
+                        aria-expanded="@(isSearchSection ? "true" : "false")" aria-controls="searchMenu">
+                    <span class="sidebar-link-icon">⌕</span><span>Поиск</span><span class="sidebar-chevron">⌄</span>
                 </button>
                 <div class="collapse @(isSearchSection ? "show" : "")" id="searchMenu">
                     <div class="sidebar-submenu">
-                        <a class="sidebar-sublink @(searchType == "ByName" ? "active" : "")"
-                           asp-controller="Search" asp-action="Index" asp-route-type="ByName">По ФИО</a>
-                        <a class="sidebar-sublink @(searchType == "Advanced" ? "active" : "")"
-                           asp-controller="Search" asp-action="Index" asp-route-type="Advanced">Детальный</a>
+                        <a class="sidebar-sublink @(searchType == "ByName" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="ByName">По ФИО</a>
+                        <a class="sidebar-sublink @(searchType == "Advanced" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="Advanced">Детальный</a>
                     </div>
                 </div>
-                <button class="sidebar-link sidebar-link-parent @(isGeneralListsSection ? "active" : "")"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#generalListsMenu"
-                        aria-expanded="@(isGeneralListsSection ? "true" : "false")"
-                        aria-controls="generalListsMenu">
-                    <span class="sidebar-link-icon">☷</span>
-                    <span>Меню</span>
-                    <span class="sidebar-chevron">⌄</span>
+                <button class="sidebar-link sidebar-link-parent @(searchType is "SurveyList" or "HelpList" ? "active" : "")" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#listsMenu"
+                        aria-expanded="@(searchType is "SurveyList" or "HelpList" ? "true" : "false")" aria-controls="listsMenu">
+                    <span class="sidebar-link-icon">☷</span><span>Меню</span><span class="sidebar-chevron">⌄</span>
                 </button>
-                <div class="collapse @(isGeneralListsSection ? "show" : "")" id="generalListsMenu">
+                <div class="collapse @(searchType is "SurveyList" or "HelpList" ? "show" : "")" id="listsMenu">
                     <div class="sidebar-submenu">
-                        <a class="sidebar-sublink @(currentGeneralList == "Surveys" ? "active" : "")"
-                           asp-controller="GeneralLists" asp-action="Surveys">Список обследований</a>
-                        <a class="sidebar-sublink @(currentGeneralList == "Helps" ? "active" : "")"
-                           asp-controller="GeneralLists" asp-action="Helps">Список помощи</a>
+                        <a class="sidebar-sublink @(searchType == "SurveyList" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="SurveyList">Список обследований</a>
+                        <a class="sidebar-sublink @(searchType == "HelpList" ? "active" : "")" asp-controller="Search" asp-action="Index" asp-route-type="HelpList">Список помощи</a>
                     </div>
                 </div>
                 @if (isSearchSection)
@@ -82,30 +60,22 @@ else
                             <form asp-controller="Search" asp-action="Index" method="get" autocomplete="off">
                                 <input type="hidden" name="type" value="ByName" />
                                 <input type="hidden" name="SearchSubmitted" value="true" />
-                                <div class="sidebar-search-field">
-                                    <label for="Family">Фамилия</label>
-                                    <input id="Family" name="Family" value="@(Context.Request.Query["Family"].ToString())" class="form-control form-control-sm" autocomplete="off" />
-                                </div>
-                                <div class="sidebar-search-field">
-                                    <label for="Name">Имя</label>
-                                    <input id="Name" name="Name" value="@(Context.Request.Query["Name"].ToString())" class="form-control form-control-sm" autocomplete="off" />
-                                </div>
-                                <div class="sidebar-search-field">
-                                    <label for="Surname">Отчество</label>
-                                    <input id="Surname" name="Surname" value="@(Context.Request.Query["Surname"].ToString())" class="form-control form-control-sm" autocomplete="off" />
-                                </div>
-                                <div class="sidebar-search-field">
-                                    <label for="BirthDate">Дата рождения</label>
-                                    <input id="BirthDate" name="BirthDate" type="date" value="@(Context.Request.Query["BirthDate"].ToString())" class="form-control form-control-sm" />
-                                </div>
-                                <div class="sidebar-search-field">
-                                    <label for="CaseNumber">Номер дела</label>
-                                    <input id="CaseNumber" name="CaseNumber" type="number" min="1" value="@(Context.Request.Query["CaseNumber"].ToString())" class="form-control form-control-sm" />
-                                </div>
-                                <div class="sidebar-search-actions">
-                                    <button type="submit" class="btn btn-primary btn-sm">Найти</button>
-                                    <a asp-controller="Search" asp-action="Index" asp-route-type="ByName" class="btn btn-outline-light btn-sm">Очистить</a>
-                                </div>
+                                <div class="sidebar-search-field"><label for="Family">Фамилия</label><input id="Family" name="Family" value="@Context.Request.Query["Family"]" class="form-control form-control-sm" autocomplete="off" /></div>
+                                <div class="sidebar-search-field"><label for="Name">Имя</label><input id="Name" name="Name" value="@Context.Request.Query["Name"]" class="form-control form-control-sm" autocomplete="off" /></div>
+                                <div class="sidebar-search-field"><label for="Surname">Отчество</label><input id="Surname" name="Surname" value="@Context.Request.Query["Surname"]" class="form-control form-control-sm" autocomplete="off" /></div>
+                                <div class="sidebar-search-field"><label for="BirthDate">Дата рождения</label><input id="BirthDate" name="BirthDate" type="date" value="@Context.Request.Query["BirthDate"]" class="form-control form-control-sm" /></div>
+                                <div class="sidebar-search-field"><label for="CaseNumber">Номер дела</label><input id="CaseNumber" name="CaseNumber" type="number" min="1" value="@Context.Request.Query["CaseNumber"]" class="form-control form-control-sm" /></div>
+                                <div class="sidebar-search-actions"><button type="submit" class="btn btn-primary btn-sm">Найти</button><a asp-controller="Search" asp-action="Index" asp-route-type="ByName" class="btn btn-outline-light btn-sm">Очистить</a></div>
+                            </form>
+                        }
+                        else if (searchType is "SurveyList" or "HelpList")
+                        {
+                            <form asp-controller="Search" asp-action="Index" method="get">
+                                <input type="hidden" name="type" value="@searchType" />
+                                <input type="hidden" name="SearchSubmitted" value="true" />
+                                <div class="sidebar-search-field"><label for="FromDate">Дата с</label><input id="FromDate" name="FromDate" type="date" value="@Context.Request.Query["FromDate"]" class="form-control form-control-sm" /></div>
+                                <div class="sidebar-search-field"><label for="ToDate">Дата по</label><input id="ToDate" name="ToDate" type="date" value="@Context.Request.Query["ToDate"]" class="form-control form-control-sm" /></div>
+                                <div class="sidebar-search-actions"><button type="submit" class="btn btn-primary btn-sm">Показать</button><a asp-controller="Search" asp-action="Index" asp-route-type="@searchType" class="btn btn-outline-light btn-sm">Сегодня</a></div>
                             </form>
                         }
                         else
@@ -115,26 +85,14 @@ else
                     </div>
                 }
             </nav>
-
             <div class="sidebar-footer">
                 <span class="sidebar-user">@User.Identity?.Name</span>
-                <form asp-controller="Account" asp-action="Logout" method="post">
-                    <button type="submit" class="btn btn-outline-light btn-sm w-100">Выйти</button>
-                </form>
+                <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn btn-outline-light btn-sm w-100">Выйти</button></form>
             </div>
         </aside>
-
         <div class="app-main">
-            <header class="app-topbar">
-                <div>
-                    <div class="topbar-title">@ViewData["Title"]</div>
-                    <div class="topbar-subtitle">Рабочая область</div>
-                </div>
-                <div class="topbar-user">@User.Identity?.Name</div>
-            </header>
-            <main role="main" class="app-content">
-                @RenderBody()
-            </main>
+            <header class="app-topbar"><div><div class="topbar-title">@ViewData["Title"]</div><div class="topbar-subtitle">Рабочая область</div></div><div class="topbar-user">@User.Identity?.Name</div></header>
+            <main role="main" class="app-content">@RenderBody()</main>
         </div>
     </div>
 }
