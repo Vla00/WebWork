@@ -52,7 +52,14 @@
             </table>
             <div id="emptyFilter" class="text-muted small py-3 d-none">По заданному фильтру записей нет.</div>
         </div>
-        <div class="text-muted small">Дважды щёлкните по записи, чтобы открыть личное дело.</div>
+        <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+            <span class="text-muted small" id="pageInfo"></span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Страницы списка">
+                <button type="button" class="btn btn-outline-secondary" id="prevPage">Назад</button>
+                <button type="button" class="btn btn-outline-secondary" id="nextPage">Далее</button>
+            </div>
+        </div>
+        <div class="text-muted small mt-2">Дважды щёлкните по записи, чтобы открыть личное дело. На странице отображается до 50 записей.</div>
     </div>
 </div>
 
@@ -64,10 +71,37 @@
     const count = document.getElementById('recordCount');
     const empty = document.getElementById('emptyFilter');
     const rows = Array.from(table.querySelectorAll('tbody tr'));
+    const pageInfo = document.getElementById('pageInfo');
+    const prev = document.getElementById('prevPage');
+    const next = document.getElementById('nextPage');
+    const pageSize = 50;
+    let page = 0;
+    let matchingRows = rows;
+    const render = () => {
+        const pages = Math.max(1, Math.ceil(matchingRows.length / pageSize));
+        page = Math.min(page, pages - 1);
+        rows.forEach(row => { row.hidden = true; });
+        matchingRows.slice(page * pageSize, (page + 1) * pageSize).forEach(row => { row.hidden = false; });
+        count.textContent = matchingRows.length;
+        empty.classList.toggle('d-none', matchingRows.length !== 0);
+        pageInfo.textContent = matchingRows.length
+            ? `Показано ${page * pageSize + 1}–${Math.min((page + 1) * pageSize, matchingRows.length)} из ${matchingRows.length}`
+            : 'Нет записей';
+        prev.disabled = page === 0;
+        next.disabled = page >= pages - 1;
+    };
     const apply = () => {
         const query = search.value.trim().toLocaleLowerCase('ru');
-        let visible = 0;
-        rows.forEach(row => {
+        matchingRows = rows.filter(row => row.innerText.toLocaleLowerCase('ru').includes(query));
+        page = 0;
+        render();
+    };
+    search.addEventListener('input', apply);
+    prev.addEventListener('click', () => { if (page > 0) { page--; render(); } });
+    next.addEventListener('click', () => {
+        if ((page + 1) * pageSize < matchingRows.length) { page++; render(); }
+    });
+    rows.forEach(row => {
             const show = row.innerText.toLocaleLowerCase('ru').includes(query);
             row.hidden = !show;
             if (show) visible++;
@@ -93,10 +127,12 @@
                 const bv = b.cells[index].dataset.sort || b.cells[index].innerText.trim();
                 return av.localeCompare(bv, 'ru', { numeric: true }) * (ascending ? 1 : -1);
             }).forEach(row => body.appendChild(row));
+            apply();
         };
         header.addEventListener('click', sort);
         header.addEventListener('keydown', event => { if (event.key === 'Enter') sort(); });
     });
+    render();
 })();
 </script>
 }
