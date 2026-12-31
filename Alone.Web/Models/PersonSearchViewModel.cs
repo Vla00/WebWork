@@ -10,6 +10,14 @@ public sealed class PersonSearchViewModel
     public bool SearchSubmitted { get; set; }
     public string? Message { get; set; }
     public List<PersonSearchResult> Results { get; set; } = new();
+
+    public DateOnly? FromDate { get; set; }
+    public DateOnly? ToDate { get; set; }
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 50;
+    public int TotalCount { get; set; }
+    public List<SurveyListRowViewModel> SurveyResults { get; set; } = new();
+    public List<HelpListRowViewModel> HelpResults { get; set; } = new();
 }
 
 public sealed class PersonSearchResult
@@ -23,4 +31,28 @@ public sealed class PersonSearchResult
     public int? ApiDate { get; set; }
     public int? SzuDate { get; set; }
     public DateOnly? ClosureDate { get; set; }
+}
+
+public sealed class SurveyListRowViewModel
+{
+    public int CaseId { get; set; }
+    public string? FullName { get; set; }
+    public string? Selsovet { get; set; }
+    public string? Country { get; set; }
+    public string? Address { get; set; }
+    public string? Specialist { get; set; }
+    public DateOnly Date { get; set; }
+    public string? Result { get; set; }
+}
+
+public sealed class HelpListRowViewModel
+{
+    public int CaseId { get; set; }
+    public string? FullName { get; set; }
+    public string? Selsovet { get; set; }
+    public string? Country { get; set; }
+    public string? Address { get; set; }
+    public DateOnly Date { get; set; }
+    public string? HelpType { get; set; }
+    public string? AdditionalInfo { get; set; }
 }
