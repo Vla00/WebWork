@@ -186,10 +186,14 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
         select new HelpListRowViewModel
         {
             CaseId = person.key_alone,
-            FullName = family.family1 + " " + family.name + " " + family.surname,
+            FullName = family.family1 == null || family.name == null || family.surname == null
+                ? null
+                : family.family1 + " " + family.name + " " + family.surname,
             Selsovet = council.selsovet1,
             Country = country.country1,
-            Address = streetType.name + " " + address.street +
+            Address = streetType.name == null || address.street == null
+                ? null
+                : streetType.name + " " + address.street +
                 (address.house.HasValue ? " д." + address.house.Value : "") +
                 (address.housing != null ? " корп." + address.housing : "") +
                 (address.apartment.HasValue ? " кв." + address.apartment.Value : ""),
