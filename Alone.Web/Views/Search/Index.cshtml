@@ -2,7 +2,13 @@
 
 @{
     var searchType = ViewData["SearchType"]?.ToString() ?? "ByName";
-    ViewData["Title"] = searchType == "Advanced" ? "Детальный поиск" : "Поиск по ФИО";
+    ViewData["Title"] = searchType switch
+    {
+        "SurveyList" => "Список обследований",
+        "HelpList" => "Список помощи",
+        "Advanced" => "Детальный поиск",
+        _ => "Поиск по ФИО"
+    };
 }
 
 <div class="search-workspace">
