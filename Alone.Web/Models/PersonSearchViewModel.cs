@@ -18,6 +18,19 @@ public sealed class PersonSearchViewModel
     public int TotalCount { get; set; }
     public List<SurveyListRowViewModel> SurveyResults { get; set; } = new();
     public List<HelpListRowViewModel> HelpResults { get; set; } = new();
+
+    public int? SortColumn { get; set; }
+    public string SortDirection { get; set; } = "desc";
+    public List<string> FilterCouncil { get; set; } = new();
+    public List<string> FilterCountry { get; set; } = new();
+    public List<string> FilterSpecialist { get; set; } = new();
+    public List<string> FilterResult { get; set; } = new();
+    public List<string> FilterHelpType { get; set; } = new();
+    public List<string> CouncilOptions { get; set; } = new();
+    public List<string> CountryOptions { get; set; } = new();
+    public List<string> SpecialistOptions { get; set; } = new();
+    public List<string> ResultOptions { get; set; } = new();
+    public List<string> HelpTypeOptions { get; set; } = new();
 }
 
 public sealed class PersonSearchResult
