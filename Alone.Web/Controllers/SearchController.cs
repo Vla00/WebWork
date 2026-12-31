@@ -1,3 +1,4 @@
+using System.Text;
 using Alone.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,14 +8,55 @@ namespace Alone.Web.Controllers;
 
 public sealed class SearchController(AloneDbContext dbContext) : Controller
 {
+    private const int PageSize = 50;
     private readonly AloneDbContext _dbContext = dbContext;
 
     [HttpGet]
-    public async Task<IActionResult> Index(string type, PersonSearchViewModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? type, PersonSearchViewModel model, CancellationToken cancellationToken)
     {
         type = string.IsNullOrWhiteSpace(type) ? "ByName" : type;
         ViewData["SearchType"] = type;
-        ViewData["Title"] = type == "Advanced" ? "Детальный поиск" : "Поиск по ФИО";
+        ViewData["Title"] = type switch
+        {
+            "SurveyList" => "Список обследований",
+            "HelpList" => "Список помощи",
+            "Advanced" => "Детальный поиск",
+            _ => "Поиск по ФИО"
+        };
+
+        if (type is "SurveyList" or "HelpList")
+        {
+            model.SearchSubmitted = true;
+            model.Page = Math.Max(1, model.Page);
+            model.PageSize = PageSize;
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var from = model.FromDate ?? today;
+            var to = model.ToDate ?? today;
+            if (from > to) (from, to) = (to, from);
+            model.FromDate = from;
+            model.ToDate = to;
+
+            if (type == "SurveyList")
+            {
+                var query = BuildSurveyQuery(from, to);
+                model.TotalCount = await query.CountAsync(cancellationToken);
+                model.SurveyResults = await query
+                    .OrderByDescending(x => x.Date).ThenBy(x => x.CaseId)
+                    .Skip((model.Page - 1) * PageSize).Take(PageSize)
+                    .ToListAsync(cancellationToken);
+            }
+            else
+            {
+                var query = BuildHelpQuery(from, to);
+                model.TotalCount = await query.CountAsync(cancellationToken);
+                model.HelpResults = await query
+                    .OrderByDescending(x => x.Date).ThenBy(x => x.CaseId)
+                    .Skip((model.Page - 1) * PageSize).Take(PageSize)
+                    .ToListAsync(cancellationToken);
+            }
+
+            return View("Index", model);
+        }
 
         if (type != "ByName")
         {
@@ -30,154 +72,166 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
         var nameTerm = Normalize(model.Name);
         var surnameTerm = Normalize(model.Surname);
 
-        if (!model.CaseNumber.HasValue &&
-            familyTerm is null &&
-            nameTerm is null &&
-            surnameTerm is null &&
-            !model.BirthDate.HasValue)
+        if (!model.CaseNumber.HasValue && familyTerm is null && nameTerm is null &&
+            surnameTerm is null && !model.BirthDate.HasValue)
         {
             model.Message = "Введите хотя бы одно значение для поиска.";
             return View("Index", model);
         }
 
-        // Повторяет условия SearchFamily: если поле поиска не задано,
-        // соответствующее поле в таблице family всё равно должно быть заполнено.
-        var query =
+        var personQuery =
             from family in _dbContext.families.AsNoTracking()
-            join person in _dbContext.alones.AsNoTracking()
-                on family.fk_alone equals (int?)person.key_alone
-            join country in _dbContext.countries.AsNoTracking()
-                on person.fk_country equals country.key_country
-            join selsovet in _dbContext.selsovets.AsNoTracking()
-                on country.fk_selsovet equals selsovet.key_selsovet
-            join address in _dbContext.adres.AsNoTracking()
-                on (int?)person.key_alone equals address.fk_alone
-            join addressType in _dbContext.every_sets.AsNoTracking()
-                on address.fk_every equals (int?)addressType.key_every
-            join fire in _dbContext.protivopojars.AsNoTracking()
-                on person.key_alone equals fire.fk_alone into fireGroup
+            join person in _dbContext.alones.AsNoTracking() on family.fk_alone equals (int?)person.key_alone
+            join country in _dbContext.countries.AsNoTracking() on person.fk_country equals country.key_country
+            join selsovet in _dbContext.selsovets.AsNoTracking() on country.fk_selsovet equals selsovet.key_selsovet
+            join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
+            join addressType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)addressType.key_every
+            join fireRow in _dbContext.protivopojars.AsNoTracking() on person.key_alone equals fireRow.fk_alone into fireGroup
             from fire in fireGroup.DefaultIfEmpty()
-            join closure in _dbContext.zakrities.AsNoTracking()
-                on (int?)person.key_alone equals closure.fk_alone into closureGroup
+            join closureRow in _dbContext.zakrities.AsNoTracking() on (int?)person.key_alone equals closureRow.fk_alone into closureGroup
             from closure in closureGroup.DefaultIfEmpty()
             select new
             {
-                Family = family,
-                Person = person,
-                Country = country.country1,
-                Selsovet = selsovet.selsovet1,
-                Address = address,
-                AddressType = addressType.name,
+                Family = family, Person = person, Country = country.country1,
+                Selsovet = selsovet.selsovet1, Address = address, AddressType = addressType.name,
                 ApiDate = fire == null ? (int?)null : fire.ApiDate,
                 SzuDate = fire == null ? (int?)null : fire.SzuDate,
                 ClosureDate = closure == null ? (DateOnly?)null : closure.date_zak
             };
 
-        // В старой форме номер дела имел приоритет над остальными параметрами.
         if (model.CaseNumber.HasValue)
-        {
-            query = query.Where(x => x.Person.key_alone == model.CaseNumber.Value);
-        }
+            personQuery = personQuery.Where(x => x.Person.key_alone == model.CaseNumber.Value);
         else
         {
-            query = query.Where(x =>
-                (familyTerm != null
-                    ? EF.Functions.Like(
-                        EF.Functions.Collate(x.Family.family1!, "Cyrillic_General_CI_AI"),
-                        familyTerm + "%")
-                    : x.Family.family1 != null) &&
-                (nameTerm != null
-                    ? EF.Functions.Like(
-                        EF.Functions.Collate(x.Family.name!, "Cyrillic_General_CI_AI"),
-                        nameTerm + "%")
-                    : x.Family.name != null) &&
-                (surnameTerm != null
-                    ? EF.Functions.Like(
-                        EF.Functions.Collate(x.Family.surname!, "Cyrillic_General_CI_AI"),
-                        surnameTerm + "%")
-                    : x.Family.surname != null));
-
+            personQuery = personQuery.Where(x =>
+                (familyTerm != null ? EF.Functions.Like(EF.Functions.Collate(x.Family.family1!, "Cyrillic_General_CI_AI"), familyTerm + "%") : x.Family.family1 != null) &&
+                (nameTerm != null ? EF.Functions.Like(EF.Functions.Collate(x.Family.name!, "Cyrillic_General_CI_AI"), nameTerm + "%") : x.Family.name != null) &&
+                (surnameTerm != null ? EF.Functions.Like(EF.Functions.Collate(x.Family.surname!, "Cyrillic_General_CI_AI"), surnameTerm + "%") : x.Family.surname != null));
             if (model.BirthDate.HasValue)
             {
                 var birthDate = DateOnly.FromDateTime(model.BirthDate.Value);
-                query = query.Where(x => x.Person.date_ro == birthDate);
+                personQuery = personQuery.Where(x => x.Person.date_ro == birthDate);
             }
         }
 
-        model.Results = await query
+        model.Results = await personQuery
             .GroupBy(x => new
             {
-                x.Person.key_alone,
-                x.Family.family1,
-                x.Family.name,
-                x.Family.surname,
-                x.Person.date_ro,
-                x.Selsovet,
-                x.Country,
-                x.Address.street,
-                x.Address.house,
-                x.Address.housing,
-                x.Address.apartment,
-                x.AddressType,
-                x.ApiDate,
-                x.SzuDate,
-                x.Person.closes
+                x.Person.key_alone, x.Family.family1, x.Family.name, x.Family.surname,
+                x.Person.date_ro, x.Selsovet, x.Country, x.Address.street, x.Address.house,
+                x.Address.housing, x.Address.apartment, x.AddressType, x.ApiDate, x.SzuDate, x.Person.closes
             })
-            .Select(group => new PersonSearchResult
+            .Select(g => new PersonSearchResult
             {
-                CaseNumber = group.Key.key_alone,
-                FullName = ((group.Key.family1 ?? "") + " " +
-                            (group.Key.name ?? "") + " " +
-                            (group.Key.surname ?? "")).Trim(),
-                BirthDate = group.Key.date_ro,
-                Selsovet = group.Key.Selsovet,
-                Country = group.Key.Country,
-                Address = group.Key.AddressType == null || group.Key.street == null
-                    ? null
-                    : group.Key.AddressType + " " + group.Key.street +
-                      (group.Key.house.HasValue ? " д." + group.Key.house.Value : "") +
-                      (group.Key.housing != null ? " корп." + group.Key.housing : "") +
-                      (group.Key.apartment.HasValue ? " кв." + group.Key.apartment.Value : ""),
-                ApiDate = group.Key.ApiDate,
-                SzuDate = group.Key.SzuDate,
-                ClosureDate = group.Key.closes == true
-                    ? group.Max(x => x.ClosureDate)
-                    : null
+                CaseNumber = g.Key.key_alone,
+                FullName = ((g.Key.family1 ?? "") + " " + (g.Key.name ?? "") + " " + (g.Key.surname ?? "")).Trim(),
+                BirthDate = g.Key.date_ro,
+                Selsovet = g.Key.Selsovet,
+                Country = g.Key.Country,
+                Address = g.Key.AddressType == null || g.Key.street == null ? null :
+                    g.Key.AddressType + " " + g.Key.street +
+                    (g.Key.house.HasValue ? " д." + g.Key.house.Value : "") +
+                    (g.Key.housing != null ? " корп." + g.Key.housing : "") +
+                    (g.Key.apartment.HasValue ? " кв." + g.Key.apartment.Value : ""),
+                ApiDate = g.Key.ApiDate,
+                SzuDate = g.Key.SzuDate,
+                ClosureDate = g.Key.closes == true ? g.Max(x => x.ClosureDate) : null
             })
-            .OrderBy(x => x.FullName)
-            .ThenBy(x => x.CaseNumber)
+            .OrderBy(x => x.FullName).ThenBy(x => x.CaseNumber)
             .ToListAsync(cancellationToken);
 
-        if (model.Results.Count == 0)
-            model.Message = "По заданным условиям ничего не найдено.";
-
+        if (model.Results.Count == 0) model.Message = "По заданным условиям ничего не найдено.";
         return View("Index", model);
     }
 
-    [HttpGet]
-    public IActionResult ByName(PersonSearchViewModel model)
-    {
-        return RedirectToAction(nameof(Index), new
+    private IQueryable<SurveyListRowViewModel> BuildSurveyQuery(DateOnly fromDate, DateOnly toDate) =>
+        from survey in _dbContext.surveys.AsNoTracking()
+        join person in _dbContext.alones.AsNoTracking() on survey.fk_alone equals person.key_alone
+        join country in _dbContext.countries.AsNoTracking() on person.fk_country equals country.key_country
+        join council in _dbContext.selsovets.AsNoTracking() on country.fk_selsovet equals council.key_selsovet
+        join specialist in _dbContext.speziolists.AsNoTracking() on survey.fk_speziolist equals specialist.key_speziolist
+        join family in _dbContext.families.AsNoTracking() on (int?)person.key_alone equals family.fk_alone
+        join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
+        join streetType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)streetType.key_every
+        where survey.date_obsl >= fromDate && survey.date_obsl <= toDate
+        select new SurveyListRowViewModel
         {
-            type = "ByName",
-            model.Family,
-            model.Name,
-            model.Surname,
-            model.BirthDate,
-            model.CaseNumber,
-            model.SearchSubmitted
-        });
+            CaseId = person.key_alone,
+            FullName = family.family1 + " " + family.name + " " + family.surname,
+            Selsovet = council.selsovet1,
+            Country = country.country1,
+            Address = streetType.name + " " + address.street +
+                (address.house.HasValue ? " д." + address.house.Value : "") +
+                (address.housing != null ? " корп." + address.housing : "") +
+                (address.apartment.HasValue ? " кв." + address.apartment.Value : ""),
+            Specialist = specialist.fio,
+            Date = survey.date_obsl,
+            Result = survey.result
+        };
+
+    private IQueryable<HelpListRowViewModel> BuildHelpQuery(DateOnly fromDate, DateOnly toDate) =>
+        from help in _dbContext.helps.AsNoTracking()
+        join person in _dbContext.alones.AsNoTracking() on help.fk_alone equals person.key_alone
+        join country in _dbContext.countries.AsNoTracking() on person.fk_country equals country.key_country
+        join council in _dbContext.selsovets.AsNoTracking() on country.fk_selsovet equals council.key_selsovet
+        join helpType in _dbContext.typeHelps.AsNoTracking() on help.fk_typeHelp equals helpType.key_typeHelp
+        join family in _dbContext.families.AsNoTracking() on (int?)person.key_alone equals family.fk_alone
+        join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
+        join streetType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)streetType.key_every
+        where help.dateHelp >= fromDate && help.dateHelp <= toDate
+        select new HelpListRowViewModel
+        {
+            CaseId = person.key_alone,
+            FullName = family.family1 + " " + family.name + " " + family.surname,
+            Selsovet = council.selsovet1,
+            Country = country.country1,
+            Address = streetType.name + " " + address.street +
+                (address.house.HasValue ? " д." + address.house.Value : "") +
+                (address.housing != null ? " корп." + address.housing : "") +
+                (address.apartment.HasValue ? " кв." + address.apartment.Value : ""),
+            Date = help.dateHelp,
+            HelpType = helpType.typeHelp1,
+            AdditionalInfo = help.dop
+        };
+
+    [HttpGet]
+    public async Task<IActionResult> Export(string type, DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var from = fromDate ?? today;
+        var to = toDate ?? today;
+        if (from > to) (from, to) = (to, from);
+        var csv = new StringBuilder();
+        if (type == "SurveyList")
+        {
+            var rows = await BuildSurveyQuery(from, to).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
+            AppendCsvRow(csv, "№ дела", "ФИО", "С/С", "Нас. пункт", "Адрес", "Специалист", "Дата", "Результат");
+            foreach (var x in rows) AppendCsvRow(csv, x.CaseId.ToString(), x.FullName, x.Selsovet, x.Country, x.Address, x.Specialist, x.Date.ToString("dd.MM.yyyy"), x.Result);
+            return File(new UTF8Encoding(true).GetBytes(csv.ToString()), "text/csv; charset=utf-8", "Список обследований.csv");
+        }
+        if (type == "HelpList")
+        {
+            var rows = await BuildHelpQuery(from, to).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
+            AppendCsvRow(csv, "№ дела", "ФИО", "С/С", "Нас. пункт", "Адрес", "Дата", "Тип помощи", "Доп. инф.");
+            foreach (var x in rows) AppendCsvRow(csv, x.CaseId.ToString(), x.FullName, x.Selsovet, x.Country, x.Address, x.Date.ToString("dd.MM.yyyy"), x.HelpType, x.AdditionalInfo);
+            return File(new UTF8Encoding(true).GetBytes(csv.ToString()), "text/csv; charset=utf-8", "Список помощи.csv");
+        }
+        return BadRequest();
     }
 
     [HttpGet]
-    public IActionResult Advanced()
-    {
-        return RedirectToAction(nameof(Index), new { type = "Advanced" });
-    }
+    public IActionResult ByName(PersonSearchViewModel model) =>
+        RedirectToAction(nameof(Index), new { type = "ByName", model.Family, model.Name, model.Surname, model.BirthDate, model.CaseNumber, model.SearchSubmitted });
+
+    [HttpGet]
+    public IActionResult Advanced() => RedirectToAction(nameof(Index), new { type = "Advanced" });
 
     private static string? Normalize(string? value)
     {
         var trimmed = value?.Trim();
         return string.IsNullOrEmpty(trimmed) ? null : trimmed;
     }
+
+    private static void AppendCsvRow(StringBuilder builder, params string?[] values) =>
+        builder.AppendLine(string.Join(";", values.Select(value => "\"" + (value ?? "").Replace("\"", "\"\"") + "\"")));
 }
