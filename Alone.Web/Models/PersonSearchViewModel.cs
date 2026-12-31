@@ -18,6 +18,11 @@ public sealed class PersonSearchViewModel
     public int TotalCount { get; set; }
     public List<SurveyListRowViewModel> SurveyResults { get; set; } = new();
     public List<HelpListRowViewModel> HelpResults { get; set; } = new();
+    public List<PreparedSelectionRowViewModel> PreparedSelectionResults { get; set; } = new();
+    public string? PreparedFilterCouncil { get; set; }
+    public string? PreparedFilterCountry { get; set; }
+    public List<string> PreparedCouncilOptions { get; set; } = new();
+    public List<string> PreparedCountryOptions { get; set; } = new();
 
     public int? SortColumn { get; set; }
     public string SortDirection { get; set; } = "desc";
@@ -74,4 +79,16 @@ public sealed class HelpListRowViewModel
     public DateOnly Date { get; set; }
     public string? HelpType { get; set; }
     public string? AdditionalInfo { get; set; }
+}
+
+
+public sealed class PreparedSelectionRowViewModel
+{
+    public int? CaseId { get; set; }
+    public string? FullName { get; set; }
+    public DateOnly? BirthDate { get; set; }
+    public string? Selsovet { get; set; }
+    public string? Country { get; set; }
+    public string? Address { get; set; }
+    public DateOnly? PensionDate { get; set; }
 }
