@@ -70,13 +70,14 @@
     const search = document.getElementById('tableSearch');
     const count = document.getElementById('recordCount');
     const empty = document.getElementById('emptyFilter');
-    const rows = Array.from(table.querySelectorAll('tbody tr'));
     const pageInfo = document.getElementById('pageInfo');
     const prev = document.getElementById('prevPage');
     const next = document.getElementById('nextPage');
     const pageSize = 50;
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
     let page = 0;
     let matchingRows = rows;
+
     const render = () => {
         const pages = Math.max(1, Math.ceil(matchingRows.length / pageSize));
         page = Math.min(page, pages - 1);
@@ -90,31 +91,26 @@
         prev.disabled = page === 0;
         next.disabled = page >= pages - 1;
     };
+
     const apply = () => {
         const query = search.value.trim().toLocaleLowerCase('ru');
         matchingRows = rows.filter(row => row.innerText.toLocaleLowerCase('ru').includes(query));
         page = 0;
         render();
     };
+
     search.addEventListener('input', apply);
     prev.addEventListener('click', () => { if (page > 0) { page--; render(); } });
     next.addEventListener('click', () => {
         if ((page + 1) * pageSize < matchingRows.length) { page++; render(); }
     });
-    rows.forEach(row => {
-            const show = row.innerText.toLocaleLowerCase('ru').includes(query);
-            row.hidden = !show;
-            if (show) visible++;
-        });
-        count.textContent = visible;
-        empty.classList.toggle('d-none', visible !== 0);
-    };
-    search.addEventListener('input', apply);
+
     rows.forEach(row => {
         const open = () => { if (row.dataset.url) window.location.href = row.dataset.url; };
         row.addEventListener('dblclick', open);
         row.addEventListener('keydown', event => { if (event.key === 'Enter') open(); });
     });
+
     table.querySelectorAll('th').forEach((header, index) => {
         header.tabIndex = 0;
         header.style.cursor = 'pointer';
@@ -132,6 +128,7 @@
         header.addEventListener('click', sort);
         header.addEventListener('keydown', event => { if (event.key === 'Enter') sort(); });
     });
+
     render();
 })();
 </script>
