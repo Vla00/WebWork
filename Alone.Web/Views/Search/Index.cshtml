@@ -14,50 +14,100 @@
 <div class="search-workspace">
     @if (searchType is "SurveyList" or "HelpList")
     {
-        <div class="workspace-card">
-            <div class="workspace-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                    <h1 class="h5 mb-1">@(searchType == "SurveyList" ? "Список обследований" : "Список помощи")</h1>
-                    <div class="text-muted small">Найдено записей: @Model.TotalCount.</div>
+        <div class="search-results-layout">
+          <div class="search-results-main">
+            <div class="workspace-card">
+                <div class="workspace-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h1 class="h5 mb-1">@(searchType == "SurveyList" ? "Список обследований" : "Список помощи")</h1>
+                        <div class="text-muted small">Найдено записей: @Model.TotalCount.</div>
+                    </div>
+                    <a class="btn btn-outline-success btn-sm" asp-controller="Search" asp-action="Export" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate">Экспорт в CSV (Excel)</a>
                 </div>
-                <a class="btn btn-outline-success btn-sm" asp-controller="Search" asp-action="Export" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate">Экспорт в CSV (Excel)</a>
-            </div>
-            <div class="table-responsive">
-                <table id="generalListResultsTable" class="table table-hover table-bordered align-middle">
-                    <thead><tr>
-                        <th>№ дела</th><th>ФИО</th><th>Сельсовет</th><th>Населённый пункт</th><th>Адрес</th>
-                        @if (searchType == "SurveyList") { <th>Специалист</th><th>Дата обследования</th><th>Результат</th> }
-                        else { <th>Дата помощи</th><th>Тип помощи</th><th>Доп. информация</th> }
-                    </tr></thead>
-                    <tbody>
-                    @if (searchType == "SurveyList")
-                    {
-                        @foreach (var item in Model.SurveyResults)
+                <div class="table-responsive">
+                    <table id="generalListResultsTable" class="table table-hover table-bordered align-middle">
+                        <thead><tr>
+                            <th>№ дела</th><th>ФИО</th><th>Сельсовет</th><th>Населённый пункт</th><th>Адрес</th>
+                            @if (searchType == "SurveyList") { <th>Специалист</th><th>Дата обследования</th><th>Результат</th> }
+                            else { <th>Дата помощи</th><th>Тип помощи</th><th>Доп. информация</th> }
+                        </tr></thead>
+                        <tbody>
+                        @if (searchType == "SurveyList")
                         {
-                            <tr class="general-list-row" data-case-id="@item.CaseId" tabindex="0" role="button"><td>@item.CaseId</td><td>@item.FullName</td><td>@item.Selsovet</td><td>@item.Country</td><td>@item.Address</td><td>@item.Specialist</td><td>@item.Date.ToString("dd.MM.yyyy")</td><td>@item.Result</td></tr>
+                            @foreach (var item in Model.SurveyResults)
+                            {
+                                <tr class="search-result-row general-list-row" data-case-number="@item.CaseId"
+                                    data-full-name="@item.FullName" data-birth-date="@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "")"
+                                    data-address="@(item.Address ?? "")" data-closure-date="@(item.ClosureDate?.ToString("dd.MM.yyyy") ?? "")"
+                                    data-is-closed="@(item.IsClosed ? "true" : "false")" tabindex="0" role="button"
+                                    aria-label="Выбрать личное дело № @item.CaseId">
+                                    <td class="text-nowrap fw-semibold">@item.CaseId</td><td>@item.FullName</td><td>@item.Selsovet</td><td>@item.Country</td><td>@item.Address</td><td>@item.Specialist</td><td>@item.Date.ToString("dd.MM.yyyy")</td><td>@item.Result</td>
+                                </tr>
+                            }
                         }
-                    }
-                    else
-                    {
-                        @foreach (var item in Model.HelpResults)
+                        else
                         {
-                            <tr class="general-list-row" data-case-id="@item.CaseId" tabindex="0" role="button"><td>@item.CaseId</td><td>@item.FullName</td><td>@item.Selsovet</td><td>@item.Country</td><td>@item.Address</td><td>@item.Date.ToString("dd.MM.yyyy")</td><td>@item.HelpType</td><td>@item.AdditionalInfo</td></tr>
+                            @foreach (var item in Model.HelpResults)
+                            {
+                                <tr class="search-result-row general-list-row" data-case-number="@item.CaseId"
+                                    data-full-name="@item.FullName" data-birth-date="@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "")"
+                                    data-address="@(item.Address ?? "")" data-closure-date="@(item.ClosureDate?.ToString("dd.MM.yyyy") ?? "")"
+                                    data-is-closed="@(item.IsClosed ? "true" : "false")" tabindex="0" role="button"
+                                    aria-label="Выбрать личное дело № @item.CaseId">
+                                    <td class="text-nowrap fw-semibold">@item.CaseId</td><td>@item.FullName</td><td>@item.Selsovet</td><td>@item.Country</td><td>@item.Address</td><td>@item.Date.ToString("dd.MM.yyyy")</td><td>@item.HelpType</td><td>@item.AdditionalInfo</td>
+                                </tr>
+                            }
                         }
-                    }
-                    </tbody>
-                </table>
-            </div>
-            @if (Model.TotalCount == 0) { <div class="text-muted text-center py-4">За выбранный период записей не найдено.</div> }
-            else
-            {
-                var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
-                <div class="d-flex justify-content-between align-items-center mt-3"><span class="text-muted small">Страница @Model.Page из @totalPages · по 50 записей</span>
-                    <nav><ul class="pagination pagination-sm mb-0">
-                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page - 1)">Назад</a></li>
-                        <li class="page-item @(Model.Page >= totalPages ? "disabled" : "")"><a class="page-link" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page + 1)">Далее</a></li>
-                    </ul></nav>
+                        </tbody>
+                    </table>
                 </div>
-            }
+                @if (Model.TotalCount == 0) { <div class="text-muted text-center py-4">За выбранный период записей не найдено.</div> }
+                else
+                {
+                    var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
+                    <div class="d-flex justify-content-between align-items-center mt-3"><span class="text-muted small">Страница @Model.Page из @totalPages · по 50 записей</span>
+                        <nav><ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page - 1)">Назад</a></li>
+                            <li class="page-item @(Model.Page >= totalPages ? "disabled" : "")"><a class="page-link" asp-controller="Search" asp-action="Index" asp-route-type="@searchType" asp-route-fromDate="@Model.FromDate" asp-route-toDate="@Model.ToDate" asp-route-page="@(Model.Page + 1)">Далее</a></li>
+                        </ul></nav>
+                    </div>
+                }
+            </div>
+          </div>
+          <aside class="case-summary" id="caseSummary" aria-live="polite">
+            <div class="case-summary-empty">
+                <div class="case-summary-icon">▤</div>
+                <div class="fw-semibold">Краткое дело</div>
+                <p class="text-muted small mb-0">Выберите запись в таблице, чтобы посмотреть основные сведения.</p>
+            </div>
+            <div class="case-summary-content" id="caseSummaryContent" hidden>
+                <div class="case-summary-header">
+                    <span class="case-summary-label">КРАТКОЕ ДЕЛО</span>
+                    <span class="case-summary-number" id="summaryCaseNumber"></span>
+                </div>
+                <div class="case-summary-field">
+                    <span>Статус</span>
+                    <strong id="summaryCaseStatus"></strong>
+                </div>
+                <div class="case-summary-field">
+                    <span>ФИО</span>
+                    <strong id="summaryFullName"></strong>
+                </div>
+                <div class="case-summary-field">
+                    <span>Дата рождения</span>
+                    <strong id="summaryBirthDate"></strong>
+                </div>
+                <div class="case-summary-field">
+                    <span>Адрес</span>
+                    <strong id="summaryAddress"></strong>
+                </div>
+                <div class="case-summary-field" id="summaryClosureField" hidden>
+                    <span>Дата закрытия</span>
+                    <strong id="summaryClosureDate"></strong>
+                </div>
+                <a class="btn btn-primary w-100 mt-3" id="openPersonalCard" href="#">Зайти в личную карточку</a>
+            </div>
+          </aside>
         </div>
     }
     else if (searchType == "ByName" && Model.Results.Count > 0)
@@ -160,7 +210,8 @@
                                     data-full-name="@item.FullName"
                                     data-birth-date="@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "")"
                                     data-address="@(item.Address ?? "")"
-                                    data-closure-date="@(item.ClosureDate?.ToString("dd.MM.yyyy") ?? "")">
+                                    data-closure-date="@(item.ClosureDate?.ToString("dd.MM.yyyy") ?? "")"
+                                    data-is-closed="@(item.ClosureDate.HasValue ? "true" : "false")">
                                     <td class="text-nowrap fw-semibold" data-sort-value="@item.CaseNumber">@item.CaseNumber</td>
                                     <td data-sort-value="@item.FullName">@item.FullName</td>
                                     <td class="text-nowrap" data-sort-value="@(item.BirthDate?.ToString("yyyy-MM-dd") ?? "")">@(item.BirthDate?.ToString("dd.MM.yyyy") ?? "—")</td>
@@ -186,6 +237,10 @@
                     <div class="case-summary-header">
                         <span class="case-summary-label">КРАТКОЕ ДЕЛО</span>
                         <span class="case-summary-number" id="summaryCaseNumber"></span>
+                    </div>
+                    <div class="case-summary-field">
+                        <span>Статус</span>
+                        <strong id="summaryCaseStatus"></strong>
                     </div>
                     <div class="case-summary-field">
                         <span>ФИО</span>
@@ -236,27 +291,17 @@
 
 @section Scripts {
     <script>
-        document.querySelectorAll('.general-list-row').forEach(row => {
-            const openCase = () => {
-                const target = new URL('/Alone/Details/' + encodeURIComponent(row.dataset.caseId), window.location.origin);
-                target.searchParams.set('returnUrl', window.location.pathname + window.location.search);
-                window.location.href = target.pathname + target.search;
-            };
-            row.addEventListener('dblclick', openCase);
-            row.addEventListener('keydown', event => { if (event.key === 'Enter') openCase(); });
-        });
-    </script>
-    <script>
         (() => {
-            const table = document.getElementById('searchResultsTable');
+            const table = document.getElementById('searchResultsTable') || document.getElementById('generalListResultsTable');
             if (!table) return;
 
+            const isGeneralList = table.id === 'generalListResultsTable';
             const tbody = table.querySelector('tbody');
             const countElement = document.getElementById('visibleResultsCount');
             const summary = document.getElementById('caseSummary');
             const summaryEmpty = summary?.querySelector('.case-summary-empty');
             const summaryContent = document.getElementById('caseSummaryContent');
-            const filterColumns = [3, 4, 6, 7, 8];
+            const filterColumns = isGeneralList ? [] : [3, 4, 6, 7, 8];
             const activeFilters = new Map();
             const filterSearchTerms = new Map();
             const params = new URLSearchParams(window.location.search);
@@ -337,6 +382,11 @@
                 });
 
                 document.getElementById('summaryCaseNumber').textContent = 'Дело № ' + row.dataset.caseNumber;
+                const isClosed = row.dataset.isClosed === 'true';
+                const statusElement = document.getElementById('summaryCaseStatus');
+                statusElement.textContent = isClosed ? 'Закрыто' : 'Действует';
+                statusElement.classList.toggle('text-danger', isClosed);
+                statusElement.classList.toggle('text-success', !isClosed);
                 document.getElementById('summaryFullName').textContent = row.dataset.fullName || '—';
                 document.getElementById('summaryBirthDate').textContent = row.dataset.birthDate || '—';
                 document.getElementById('summaryAddress').textContent = row.dataset.address || 'Адрес не указан';
