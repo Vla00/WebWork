@@ -41,11 +41,35 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
 
             if (type == "SurveyList")
             {
+                // Получаем все варианты фильтров одним компактным запросом.
+                // Не используем BuildSurveyQuery: для списка вариантов не нужны адрес,
+                // дата закрытия и остальные вычисляемые поля строки обследования.
+                var optionRows = await (
+                    from survey in _dbContext.surveys.AsNoTracking()
+                    join person in _dbContext.alones.AsNoTracking() on survey.fk_alone equals person.key_alone
+                    join country in _dbContext.countries.AsNoTracking() on person.fk_country equals country.key_country
+                    join council in _dbContext.selsovets.AsNoTracking() on country.fk_selsovet equals council.key_selsovet
+                    join specialist in _dbContext.speziolists.AsNoTracking() on survey.fk_speziolist equals specialist.key_speziolist
+                    join family in _dbContext.families.AsNoTracking() on (int?)person.key_alone equals family.fk_alone
+                    join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
+                    join streetType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)streetType.key_every
+                    where survey.date_obsl >= from && survey.date_obsl <= to
+                    select new
+                    {
+                        Selsovet = council.selsovet1,
+                        Country = country.country1,
+                        Specialist = specialist.fio,
+                        Result = survey.result
+                    })
+                    .Distinct()
+                    .ToListAsync(cancellationToken);
+
+                model.CouncilOptions = optionRows.Where(x => x.Selsovet != null).Select(x => x.Selsovet!).Distinct().OrderBy(x => x).ToList();
+                model.CountryOptions = optionRows.Where(x => x.Country != null).Select(x => x.Country!).Distinct().OrderBy(x => x).ToList();
+                model.SpecialistOptions = optionRows.Where(x => x.Specialist != null).Select(x => x.Specialist!).Distinct().OrderBy(x => x).ToList();
+                model.ResultOptions = optionRows.Where(x => x.Result != null).Select(x => x.Result!).Distinct().OrderBy(x => x).ToList();
+
                 var query = BuildSurveyQuery(from, to);
-                model.CouncilOptions = await query.Select(x => x.Selsovet!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.CountryOptions = await query.Select(x => x.Country!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.SpecialistOptions = await query.Select(x => x.Specialist!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.ResultOptions = await query.Select(x => x.Result!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
 
                 if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
                 if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
@@ -70,10 +94,32 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             }
             else
             {
+                // Варианты фильтров загружаем одним запросом без вычисления адреса
+                // и даты закрытия, которые не нужны для построения выпадающих списков.
+                var optionRows = await (
+                    from help in _dbContext.helps.AsNoTracking()
+                    join person in _dbContext.alones.AsNoTracking() on help.fk_alone equals person.key_alone
+                    join country in _dbContext.countries.AsNoTracking() on person.fk_country equals country.key_country
+                    join council in _dbContext.selsovets.AsNoTracking() on country.fk_selsovet equals council.key_selsovet
+                    join helpType in _dbContext.typeHelps.AsNoTracking() on help.fk_typeHelp equals helpType.key_typeHelp
+                    join family in _dbContext.families.AsNoTracking() on (int?)person.key_alone equals family.fk_alone
+                    join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
+                    join streetType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)streetType.key_every
+                    where help.dateHelp >= from && help.dateHelp <= to
+                    select new
+                    {
+                        Selsovet = council.selsovet1,
+                        Country = country.country1,
+                        HelpType = helpType.typeHelp1
+                    })
+                    .Distinct()
+                    .ToListAsync(cancellationToken);
+
+                model.CouncilOptions = optionRows.Where(x => x.Selsovet != null).Select(x => x.Selsovet!).Distinct().OrderBy(x => x).ToList();
+                model.CountryOptions = optionRows.Where(x => x.Country != null).Select(x => x.Country!).Distinct().OrderBy(x => x).ToList();
+                model.HelpTypeOptions = optionRows.Where(x => x.HelpType != null).Select(x => x.HelpType!).Distinct().OrderBy(x => x).ToList();
+
                 var query = BuildHelpQuery(from, to);
-                model.CouncilOptions = await query.Select(x => x.Selsovet!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.CountryOptions = await query.Select(x => x.Country!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
-                model.HelpTypeOptions = await query.Select(x => x.HelpType!).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
 
                 if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
                 if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
