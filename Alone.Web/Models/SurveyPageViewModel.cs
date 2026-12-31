@@ -7,6 +7,7 @@ public sealed class SurveyPageViewModel
 {
     public int CaseNumber { get; set; }
     public string PersonName { get; set; } = "";
+    public bool IsClosed { get; set; }
     public string? ReturnUrl { get; set; }
     public int? SurveyId { get; set; }
 
