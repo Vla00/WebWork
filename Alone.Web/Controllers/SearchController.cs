@@ -21,8 +21,113 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             "SurveyList" => "Список обследований",
             "HelpList" => "Список помощи",
             "Advanced" => "Детальный поиск",
+            "NoIdentAll" => "Неподтвержденные граждане",
+            "NoIdentPens" => "Неподтвержденные данные с категорией «Пенсионер»",
+            "GetUznik" => "Узники",
+            "GetGissz" => "Отсутствуют в программе",
             _ => "Поиск по ФИО"
         };
+
+
+        if (type is "NoIdentAll" or "NoIdentPens" or "GetUznik" or "GetGissz")
+        {
+            model.SearchSubmitted = true;
+            model.Page = Math.Max(1, model.Page);
+            model.PageSize = PageSize;
+            model.SortDirection = string.Equals(model.SortDirection, "asc", StringComparison.OrdinalIgnoreCase) ? "asc" : "desc";
+            model.SortColumn ??= 1;
+
+            IQueryable<PreparedSelectionRowViewModel> preparedQuery;
+            if (type == "GetGissz")
+            {
+                preparedQuery =
+                    from person in _dbContext.piple_GISSZs.AsNoTracking()
+                    join country in _dbContext.countries.AsNoTracking() on person.fk_country equals (int?)country.key_country
+                    join streetType in _dbContext.every_sets.AsNoTracking() on person.typeAdr equals streetType.key_every.ToString()
+                    select new PreparedSelectionRowViewModel
+                    {
+                        CaseId = null,
+                        FullName = person.fio,
+                        BirthDate = person.date_ro,
+                        Country = country.country1,
+                        Address = streetType.name == null || person.street == null ? null :
+                            streetType.name + " " + person.street +
+                            (person.house.HasValue ? " д." + person.house.Value : "") +
+                            (person.housing.HasValue && person.housing.Value > 0 ? " корп." + person.housing.Value : "") +
+                            (person.apartament != null ? " кв." + person.apartament : ""),
+                        PensionDate = person.date_pens
+                    };
+            }
+            else
+            {
+                var requiredCategory = type == "NoIdentPens" ? "Пенсионер" : "Узник";
+                var people =
+                    from person in _dbContext.alones.AsNoTracking()
+                    join family in _dbContext.families.AsNoTracking() on person.key_alone equals (int?)family.fk_alone
+                    join country in _dbContext.countries.AsNoTracking() on person.fk_country equals country.key_country
+                    join council in _dbContext.selsovets.AsNoTracking() on country.fk_selsovet equals council.key_selsovet
+                    join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
+                    join streetType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)streetType.key_every
+                    where person.closes == false
+                    select new
+                    {
+                        Person = person,
+                        Family = family,
+                        Country = country.country1,
+                        Council = council.selsovet1,
+                        Address = address,
+                        StreetType = streetType.name
+                    };
+
+                if (type == "NoIdentAll" || type == "NoIdentPens")
+                    people = people.Where(x => x.Person.identitys == null);
+                if (type is "NoIdentPens" or "GetUznik")
+                    people = people.Where(x => _dbContext.categories.Any(category =>
+                        category.fk_alone == x.Person.key_alone && category.category1 == requiredCategory));
+
+                preparedQuery = people.Select(x => new PreparedSelectionRowViewModel
+                {
+                    CaseId = x.Person.key_alone,
+                    FullName = x.Family.family1 == null || x.Family.name == null || x.Family.surname == null
+                        ? null : x.Family.family1 + " " + x.Family.name + " " + x.Family.surname,
+                    BirthDate = x.Person.date_ro,
+                    Selsovet = x.Council,
+                    Country = x.Country,
+                    Address = x.StreetType == null || x.Address.street == null ? null :
+                        x.StreetType + " " + x.Address.street +
+                        (x.Address.house.HasValue ? " д." + x.Address.house.Value : "") +
+                        (x.Address.housing != null ? " корп." + x.Address.housing : "") +
+                        (x.Address.apartment.HasValue ? " кв." + x.Address.apartment.Value : "")
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.PreparedFilterCouncil))
+                preparedQuery = preparedQuery.Where(x => x.Selsovet == model.PreparedFilterCouncil);
+            if (!string.IsNullOrWhiteSpace(model.PreparedFilterCountry))
+                preparedQuery = preparedQuery.Where(x => x.Country == model.PreparedFilterCountry);
+
+            model.PreparedCouncilOptions = await preparedQuery.Where(x => x.Selsovet != null)
+                .Select(x => x.Selsovet!).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+            model.PreparedCountryOptions = await preparedQuery.Where(x => x.Country != null)
+                .Select(x => x.Country!).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+
+            model.TotalCount = await preparedQuery.CountAsync(cancellationToken);
+            model.Page = Math.Min(model.Page, Math.Max(1, (int)Math.Ceiling(model.TotalCount / (double)PageSize)));
+            var orderedPrepared = (model.SortColumn ?? 1) switch
+            {
+                0 => model.SortDirection == "asc" ? preparedQuery.OrderBy(x => x.CaseId) : preparedQuery.OrderByDescending(x => x.CaseId),
+                2 => model.SortDirection == "asc" ? preparedQuery.OrderBy(x => x.BirthDate) : preparedQuery.OrderByDescending(x => x.BirthDate),
+                3 => model.SortDirection == "asc" ? preparedQuery.OrderBy(x => x.Selsovet) : preparedQuery.OrderByDescending(x => x.Selsovet),
+                4 => model.SortDirection == "asc" ? preparedQuery.OrderBy(x => x.Country) : preparedQuery.OrderByDescending(x => x.Country),
+                5 => model.SortDirection == "asc" ? preparedQuery.OrderBy(x => x.Address) : preparedQuery.OrderByDescending(x => x.Address),
+                6 => model.SortDirection == "asc" ? preparedQuery.OrderBy(x => x.PensionDate) : preparedQuery.OrderByDescending(x => x.PensionDate),
+                _ => model.SortDirection == "asc" ? preparedQuery.OrderBy(x => x.FullName) : preparedQuery.OrderByDescending(x => x.FullName)
+            };
+            model.PreparedSelectionResults = await orderedPrepared.ThenBy(x => x.FullName)
+                .Skip((model.Page - 1) * PageSize).Take(PageSize).ToListAsync(cancellationToken);
+            if (model.TotalCount == 0) model.Message = "По выбранной готовой выборке записи не найдены.";
+            return View("Index", model);
+        }
 
         if (type is "SurveyList" or "HelpList")
         {
