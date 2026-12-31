@@ -36,25 +36,63 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             model.FromDate = from;
             model.ToDate = to;
 
+            model.SortDirection = string.Equals(model.SortDirection, "asc", StringComparison.OrdinalIgnoreCase) ? "asc" : "desc";
+
             if (type == "SurveyList")
             {
                 var query = BuildSurveyQuery(from, to);
+                model.CouncilOptions = await query.Select(x => x.Selsovet).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.CountryOptions = await query.Select(x => x.Country).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.SpecialistOptions = await query.Select(x => x.Specialist).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.ResultOptions = await query.Select(x => x.Result).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+
+                if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
+                if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
+                if (model.FilterSpecialist.Count > 0) query = query.Where(x => x.Specialist != null && model.FilterSpecialist.Contains(x.Specialist));
+                if (model.FilterResult.Count > 0) query = query.Where(x => x.Result != null && model.FilterResult.Contains(x.Result));
+
                 model.TotalCount = await query.CountAsync(cancellationToken);
                 model.Page = Math.Min(model.Page, Math.Max(1, (int)Math.Ceiling(model.TotalCount / (double)PageSize)));
-                model.SurveyResults = await query
-                    .OrderByDescending(x => x.Date).ThenBy(x => x.CaseId)
-                    .Skip((model.Page - 1) * PageSize).Take(PageSize)
-                    .ToListAsync(cancellationToken);
+                IOrderedQueryable<SurveyListRowViewModel> ordered = (model.SortColumn ?? 6) switch
+                {
+                    0 => model.SortDirection == "asc" ? query.OrderBy(x => x.CaseId) : query.OrderByDescending(x => x.CaseId),
+                    1 => model.SortDirection == "asc" ? query.OrderBy(x => x.FullName) : query.OrderByDescending(x => x.FullName),
+                    2 => model.SortDirection == "asc" ? query.OrderBy(x => x.Selsovet) : query.OrderByDescending(x => x.Selsovet),
+                    3 => model.SortDirection == "asc" ? query.OrderBy(x => x.Country) : query.OrderByDescending(x => x.Country),
+                    4 => model.SortDirection == "asc" ? query.OrderBy(x => x.Address) : query.OrderByDescending(x => x.Address),
+                    5 => model.SortDirection == "asc" ? query.OrderBy(x => x.Specialist) : query.OrderByDescending(x => x.Specialist),
+                    7 => model.SortDirection == "asc" ? query.OrderBy(x => x.Result) : query.OrderByDescending(x => x.Result),
+                    _ => model.SortDirection == "asc" ? query.OrderBy(x => x.Date) : query.OrderByDescending(x => x.Date)
+                };
+                model.SurveyResults = await ordered.ThenBy(x => x.CaseId)
+                    .Skip((model.Page - 1) * PageSize).Take(PageSize).ToListAsync(cancellationToken);
             }
             else
             {
                 var query = BuildHelpQuery(from, to);
+                model.CouncilOptions = await query.Select(x => x.Selsovet).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.CountryOptions = await query.Select(x => x.Country).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+                model.HelpTypeOptions = await query.Select(x => x.HelpType).Where(x => x != null).Distinct().OrderBy(x => x).ToListAsync(cancellationToken);
+
+                if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
+                if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
+                if (model.FilterHelpType.Count > 0) query = query.Where(x => x.HelpType != null && model.FilterHelpType.Contains(x.HelpType));
+
                 model.TotalCount = await query.CountAsync(cancellationToken);
                 model.Page = Math.Min(model.Page, Math.Max(1, (int)Math.Ceiling(model.TotalCount / (double)PageSize)));
-                model.HelpResults = await query
-                    .OrderByDescending(x => x.Date).ThenBy(x => x.CaseId)
-                    .Skip((model.Page - 1) * PageSize).Take(PageSize)
-                    .ToListAsync(cancellationToken);
+                IOrderedQueryable<HelpListRowViewModel> ordered = (model.SortColumn ?? 5) switch
+                {
+                    0 => model.SortDirection == "asc" ? query.OrderBy(x => x.CaseId) : query.OrderByDescending(x => x.CaseId),
+                    1 => model.SortDirection == "asc" ? query.OrderBy(x => x.FullName) : query.OrderByDescending(x => x.FullName),
+                    2 => model.SortDirection == "asc" ? query.OrderBy(x => x.Selsovet) : query.OrderByDescending(x => x.Selsovet),
+                    3 => model.SortDirection == "asc" ? query.OrderBy(x => x.Country) : query.OrderByDescending(x => x.Country),
+                    4 => model.SortDirection == "asc" ? query.OrderBy(x => x.Address) : query.OrderByDescending(x => x.Address),
+                    6 => model.SortDirection == "asc" ? query.OrderBy(x => x.HelpType) : query.OrderByDescending(x => x.HelpType),
+                    7 => model.SortDirection == "asc" ? query.OrderBy(x => x.AdditionalInfo) : query.OrderByDescending(x => x.AdditionalInfo),
+                    _ => model.SortDirection == "asc" ? query.OrderBy(x => x.Date) : query.OrderByDescending(x => x.Date)
+                };
+                model.HelpResults = await ordered.ThenBy(x => x.CaseId)
+                    .Skip((model.Page - 1) * PageSize).Take(PageSize).ToListAsync(cancellationToken);
             }
 
             return View("Index", model);
