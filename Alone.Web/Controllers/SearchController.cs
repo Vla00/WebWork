@@ -30,11 +30,11 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
             model.Page = Math.Max(1, model.Page);
             model.PageSize = PageSize;
             var today = DateOnly.FromDateTime(DateTime.Today);
-            var from = model.FromDate ?? today;
-            var to = model.ToDate ?? today;
-            if (from > to) (from, to) = (to, from);
-            model.FromDate = from;
-            model.ToDate = to;
+            var startDate = model.FromDate ?? today;
+            var endDate = model.ToDate ?? today;
+            if (startDate > endDate) (startDate, endDate) = (endDate, startDate);
+            model.FromDate = startDate;
+            model.ToDate = endDate;
 
             model.SortDirection = string.Equals(model.SortDirection, "asc", StringComparison.OrdinalIgnoreCase) ? "asc" : "desc";
             model.SortColumn ??= type == "SurveyList" ? 6 : 5;
@@ -53,7 +53,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
                     join family in _dbContext.families.AsNoTracking() on (int?)person.key_alone equals family.fk_alone
                     join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
                     join streetType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)streetType.key_every
-                    where survey.date_obsl >= from && survey.date_obsl <= to
+                    where survey.date_obsl >= startDate && survey.date_obsl <= endDate
                     select new
                     {
                         Selsovet = council.selsovet1,
@@ -69,7 +69,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
                 model.SpecialistOptions = optionRows.Where(x => x.Specialist != null).Select(x => x.Specialist!).Distinct().OrderBy(x => x).ToList();
                 model.ResultOptions = optionRows.Where(x => x.Result != null).Select(x => x.Result!).Distinct().OrderBy(x => x).ToList();
 
-                var query = BuildSurveyQuery(from, to);
+                var query = BuildSurveyQuery(startDate, endDate);
 
                 if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
                 if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
@@ -105,7 +105,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
                     join family in _dbContext.families.AsNoTracking() on (int?)person.key_alone equals family.fk_alone
                     join address in _dbContext.adres.AsNoTracking() on (int?)person.key_alone equals address.fk_alone
                     join streetType in _dbContext.every_sets.AsNoTracking() on address.fk_every equals (int?)streetType.key_every
-                    where help.dateHelp >= from && help.dateHelp <= to
+                    where help.dateHelp >= startDate && help.dateHelp <= endDate
                     select new
                     {
                         Selsovet = council.selsovet1,
@@ -119,7 +119,7 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
                 model.CountryOptions = optionRows.Where(x => x.Country != null).Select(x => x.Country!).Distinct().OrderBy(x => x).ToList();
                 model.HelpTypeOptions = optionRows.Where(x => x.HelpType != null).Select(x => x.HelpType!).Distinct().OrderBy(x => x).ToList();
 
-                var query = BuildHelpQuery(from, to);
+                var query = BuildHelpQuery(startDate, endDate);
 
                 if (model.FilterCouncil.Count > 0) query = query.Where(x => x.Selsovet != null && model.FilterCouncil.Contains(x.Selsovet));
                 if (model.FilterCountry.Count > 0) query = query.Where(x => x.Country != null && model.FilterCountry.Contains(x.Country));
@@ -307,18 +307,18 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
         var today = DateOnly.FromDateTime(DateTime.Today);
         var from = fromDate ?? today;
         var to = toDate ?? today;
-        if (from > to) (from, to) = (to, from);
+        if (startDate > endDate) (startDate, endDate) = (endDate, startDate);
         var csv = new StringBuilder();
         if (type == "SurveyList")
         {
-            var rows = await BuildSurveyQuery(from, to).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
+            var rows = await BuildSurveyQuery(startDate, endDate).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
             AppendCsvRow(csv, "№ дела", "ФИО", "С/С", "Нас. пункт", "Адрес", "Специалист", "Дата", "Результат");
             foreach (var x in rows) AppendCsvRow(csv, x.CaseId.ToString(), x.FullName, x.Selsovet, x.Country, x.Address, x.Specialist, x.Date.ToString("dd.MM.yyyy"), x.Result);
             return File(new UTF8Encoding(true).GetBytes(csv.ToString()), "text/csv; charset=utf-8", "Список обследований.csv");
         }
         if (type == "HelpList")
         {
-            var rows = await BuildHelpQuery(from, to).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
+            var rows = await BuildHelpQuery(startDate, endDate).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
             AppendCsvRow(csv, "№ дела", "ФИО", "С/С", "Нас. пункт", "Адрес", "Дата", "Тип помощи", "Доп. инф.");
             foreach (var x in rows) AppendCsvRow(csv, x.CaseId.ToString(), x.FullName, x.Selsovet, x.Country, x.Address, x.Date.ToString("dd.MM.yyyy"), x.HelpType, x.AdditionalInfo);
             return File(new UTF8Encoding(true).GetBytes(csv.ToString()), "text/csv; charset=utf-8", "Список помощи.csv");
