@@ -305,7 +305,7 @@ public sealed class CaseRecordsController(
     {
         var person = await _dbContext.alones.AsNoTracking()
             .Where(x => x.key_alone == id)
-            .Select(x => new { x.key_alone })
+            .Select(x => new { x.key_alone, x.closes })
             .FirstOrDefaultAsync(cancellationToken);
         if (person is null) return null;
 
@@ -317,6 +317,7 @@ public sealed class CaseRecordsController(
         var model = new SurveyPageViewModel
         {
             CaseNumber = id,
+            IsClosed = person.closes == true,
             PersonName = string.Join(" ", new[] { family?.family1, family?.name, family?.surname }.Where(x => !string.IsNullOrWhiteSpace(x))),
             ReturnUrl = SafeReturnUrl(returnUrl),
             Records = await _dbContext.surveys.AsNoTracking()
@@ -364,9 +365,11 @@ public sealed class CaseRecordsController(
 
     private async Task<HelpPageViewModel?> LoadHelpPageAsync(int id, string? returnUrl, CancellationToken cancellationToken)
     {
-        var personExists = await _dbContext.alones.AsNoTracking()
-            .AnyAsync(x => x.key_alone == id, cancellationToken);
-        if (!personExists) return null;
+        var person = await _dbContext.alones.AsNoTracking()
+            .Where(x => x.key_alone == id)
+            .Select(x => new { x.closes })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (person is null) return null;
 
         var family = await _dbContext.families.AsNoTracking()
             .Where(x => x.fk_alone == id)
@@ -376,6 +379,7 @@ public sealed class CaseRecordsController(
         return new HelpPageViewModel
         {
             CaseNumber = id,
+            IsClosed = person.closes == true,
             PersonName = string.Join(" ", new[] { family?.family1, family?.name, family?.surname }.Where(x => !string.IsNullOrWhiteSpace(x))),
             ReturnUrl = SafeReturnUrl(returnUrl),
             TypeOptions = await _dbContext.typeHelps.AsNoTracking().OrderBy(x => x.typeHelp1)
