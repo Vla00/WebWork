@@ -302,23 +302,23 @@ public sealed class SearchController(AloneDbContext dbContext) : Controller
         };
 
     [HttpGet]
-    public async Task<IActionResult> Export(string type, DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken)
+    public async Task<IActionResult> Export(string type, DateOnly? startDate, DateOnly? endDate, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        var from = fromDate ?? today;
-        var to = toDate ?? today;
+        var from = startDate ?? today;
+        var to = endDate ?? today;
         if (startDate > endDate) (startDate, endDate) = (endDate, startDate);
         var csv = new StringBuilder();
         if (type == "SurveyList")
         {
-            var rows = await BuildSurveyQuery(startDate, endDate).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
+            var rows = await BuildSurveyQuery(startDate.Value, endDate.Value).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
             AppendCsvRow(csv, "№ дела", "ФИО", "С/С", "Нас. пункт", "Адрес", "Специалист", "Дата", "Результат");
             foreach (var x in rows) AppendCsvRow(csv, x.CaseId.ToString(), x.FullName, x.Selsovet, x.Country, x.Address, x.Specialist, x.Date.ToString("dd.MM.yyyy"), x.Result);
             return File(new UTF8Encoding(true).GetBytes(csv.ToString()), "text/csv; charset=utf-8", "Список обследований.csv");
         }
         if (type == "HelpList")
         {
-            var rows = await BuildHelpQuery(startDate, endDate).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
+            var rows = await BuildHelpQuery(startDate.Value, endDate.Value).OrderByDescending(x => x.Date).ThenBy(x => x.CaseId).ToListAsync(cancellationToken);
             AppendCsvRow(csv, "№ дела", "ФИО", "С/С", "Нас. пункт", "Адрес", "Дата", "Тип помощи", "Доп. инф.");
             foreach (var x in rows) AppendCsvRow(csv, x.CaseId.ToString(), x.FullName, x.Selsovet, x.Country, x.Address, x.Date.ToString("dd.MM.yyyy"), x.HelpType, x.AdditionalInfo);
             return File(new UTF8Encoding(true).GetBytes(csv.ToString()), "text/csv; charset=utf-8", "Список помощи.csv");
