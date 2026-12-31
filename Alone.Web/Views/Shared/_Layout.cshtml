@@ -73,6 +73,13 @@ else
                             <form asp-controller="Search" asp-action="Index" method="get">
                                 <input type="hidden" name="type" value="@searchType" />
                                 <input type="hidden" name="SearchSubmitted" value="true" />
+                                @foreach (var key in new[] { "SortColumn", "SortDirection", "FilterCouncil", "FilterCountry", "FilterSpecialist", "FilterResult", "FilterHelpType" })
+                                {
+                                    foreach (var value in Context.Request.Query[key])
+                                    {
+                                        <input type="hidden" name="@key" value="@value" />
+                                    }
+                                }
                                 <div class="sidebar-search-field"><label for="FromDate">Дата с</label><input id="FromDate" name="FromDate" type="date" value="@(string.IsNullOrEmpty(Context.Request.Query["FromDate"]) ? DateTime.Today.ToString("yyyy-MM-dd") : Context.Request.Query["FromDate"].ToString())" class="form-control form-control-sm" /></div>
                                 <div class="sidebar-search-field"><label for="ToDate">Дата по</label><input id="ToDate" name="ToDate" type="date" value="@(string.IsNullOrEmpty(Context.Request.Query["ToDate"]) ? DateTime.Today.ToString("yyyy-MM-dd") : Context.Request.Query["ToDate"].ToString())" class="form-control form-control-sm" /></div>
                                 <div class="sidebar-search-actions"><button type="submit" class="btn btn-primary btn-sm">Показать</button><a asp-controller="Search" asp-action="Index" asp-route-type="@searchType" class="btn btn-outline-light btn-sm">Сегодня</a></div>
